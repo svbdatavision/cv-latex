@@ -1,186 +1,190 @@
-\cvsection{Experience}
+\cvsection{Professional Experience}
+
+\cvgroupheader{Data Science \& AI Consulting}{01/2025 -- Present}
 
 \cventrykeep
-\cventry{09/2026 - Present}{Data Scientist / AI Engineer}{Arcos Dorados}{ESG Invoices / LLM-as-a-Judge}{arcos_dorados.png}{%
+\cventry{Since 10/2026}{AI Solutions Architect}{SierraCol Energy}{AI Center of Excellence \& Document Intelligence}{sierracol_energy.png}{%
 \begin{cvitems}
-  \item Developed Azure Databricks evaluation notebooks for automated quality assessment of energy-invoice information extraction.
-  \item Integrated LLMs as evaluators (LLM-as-a-Judge), including Prompt Engineering for Llama~3.3-based evaluation workflows.
-  \item Implemented metrics for correctness, groundedness, completeness, consistency, and hallucination detection.
-  \item Cross-validated original documents, structured extraction outputs, and OCR results, with inconsistency diagnostics and result traceability.
-  \item Tracked evaluation experiments and metrics with MLflow; processed and analyzed datasets with Python, PySpark, and SQL.
+  \item Lead the technical assessment of the AI Center of Excellence architecture across Microsoft Fabric, Azure AI Foundry, Azure AI Search and Lakehouse components.
+  \item Design a document-intelligence solution that validates labor-audit documentation, defining extraction, validation and human-review workflows.
+  \item Analyze the current data scope (7 pipelines, 8 notebooks and 10 planned tables) to plan the migration path, on-premises connectivity and environment strategy.
+  \item Define CI/CD, infrastructure-as-code and AI-governance guidelines for the target platform, coordinating technical decisions with client stakeholders.
 \end{cvitems}%
-\cvtechstack{Python · PySpark · SQL · Azure Databricks · MLflow · LLM-as-a-Judge · Prompt Engineering · Data Quality}%
+\cvtechstack{Microsoft Fabric · Azure AI Foundry · Azure AI Search · Lakehouse · CI/CD · IaC · AI Governance}%
 }
 
 \cventrykeep
-\cventry{09/2026 - 09/2026}{Data Scientist / AI Engineer}{Aurora}{Solar Energy Data Hub (HeliOS)}{}{%
+\cventry{Since 09/2026}{AI Engineer / Technical Architect}{Arcos Dorados}{Document AI, ESG Data Pipelines \& LLM Evaluation}{arcos_dorados.png}{%
 \begin{cvitems}
-  \item Analyzed source systems and data structures for solar installations, devices, IoT telemetry, and alerts.
-  \item Designed ingestion and transformation architecture with Medallion-oriented Bronze/Silver/Gold consumption layers.
-  \item Produced technical documentation and data models; validated Cosmos DB and MongoDB integration strategies.
-  \item Designed data quality controls and developed proof-of-concept data ingestion and transformation workflows using a Medallion architecture.
+  \item Build end-to-end document pipelines that ingest invoices from SharePoint and enterprise systems, apply parsing and LLM inference, and load structured ESG data with Python, PySpark and SQL.
+  \item Design parameterized pipeline components to onboard new markets, with idempotent processing, invalidation and reprocessing logic, data-quality controls and end-to-end traceability.
+  \item Develop an LLM-as-a-Judge evaluation framework measuring correctness, groundedness, completeness, consistency and hallucinations, with OCR cross-validation and MLflow tracking.
+  \item Package workloads with Databricks Asset Bundles and automated tests; validated the pipeline in DEV on 58 invoices with the project's 213 unit tests passing.
 \end{cvitems}%
-\cvtechstack{Azure Databricks · PySpark · Azure Cosmos DB · MongoDB · Medallion Architecture · Data Quality · ETL/ELT · IoT Data}%
+\cvtechstack{Python · PySpark · SQL · Databricks Asset Bundles · MLflow · LLM-as-a-Judge · SharePoint}%
 }
 
 \cventrykeep
-\cventry{09/2026 - 10/2026}{Data Scientist / AI Engineer}{Colcomercio}{Microsoft Fabric Data Agent}{}{%
+\cventry{09/2026}{Data Architect / AI Engineer}{Aurora / HeliOS}{Solar Energy Data Hub}{}{%
 \begin{cvitems}
-  \item Created and configured a Microsoft Fabric Data Agent for natural-language queries over logistics and commercial information.
-  \item Integrated semantic models and Fabric ontologies; defined agent instructions for business-query interpretation.
-  \item Validated metrics, filters, relationships, and aggregations; diagnosed entity-relationship issues affecting query behavior.
-  \item Tested logistics reservation/distribution queries, published the agent to Microsoft Teams, and documented filter-propagation limitations in specific scenarios.
+  \item Analyzed source systems and data structures for solar installations, devices, IoT telemetry and alerts.
+  \item Designed the ingestion and transformation architecture with Medallion Bronze/Silver/Gold layers and the supporting data models.
+  \item Evaluated Azure Cosmos DB and MongoDB integration strategies and defined data-quality controls.
+  \item Built a proof of concept for Silver-layer ingestion and transformation and documented the target design.
+\end{cvitems}%
+\cvtechstack{Azure Databricks · PySpark · Azure Cosmos DB · MongoDB · Medallion Architecture · Data Quality · IoT Telemetry}%
+}
+
+\cventrykeep
+\cventry{08/2026 -- 10/2026}{AI Engineer}{Colcomercio}{Microsoft Fabric Data Agent}{}{%
+\begin{cvitems}
+  \item Configured a Microsoft Fabric Data Agent that answers natural-language questions over logistics and commercial data.
+  \item Integrated semantic models and a Fabric ontology, and wrote agent instructions to interpret business queries.
+  \item Validated metrics, filters, relationships and aggregations, diagnosing entity-relationship issues that affected answers.
+  \item Tested logistics reservation and distribution queries and published the agent to Microsoft Teams.
 \end{cvitems}%
 \cvtechstack{Microsoft Fabric · Fabric Data Agents · Semantic Models · Ontology · Direct Lake · Generative AI · Microsoft Teams}%
 }
 
 \cventrykeep
-\cventry{07/2026 - 09/2026}{Data Scientist / AI Engineer}{Colsubsidio}{Employability Agent (SAE)}{colsubsidio.png}{%
+\cventry{07/2026 -- 09/2026}{AI Engineer}{Colsubsidio}{Employability AI Agent}{colsubsidio.png}{%
 \begin{cvitems}
-  \item Developed and validated Python backend components for an employability AI solution, including CV/resume analysis services.
-  \item Implemented and tested FastAPI REST endpoints and JSON contracts; validated Azure Functions, Cosmos DB, Key Vault, and Managed Identity connectivity.
-  \item Designed SAP HANA integration workflows and validated connectivity requirements for enterprise data access.
+  \item Developed backend components for an employability AI agent: résumé analysis, occupational recommendations, competency-gap classification and individual development plans.
+  \item Implemented fallback logic for incomplete candidate information and exposed services through FastAPI REST endpoints with JSON contracts.
+  \item Defined SAP HANA integration requirements and reviewed the Azure setup (Functions, Cosmos DB, Key Vault, Managed Identity).
+  \item Validated the backend against the project's automated test suite, with 411 tests passing locally.
 \end{cvitems}%
-\cvtechstack{Python · FastAPI · REST APIs · Azure Functions · Azure Cosmos DB · Azure Key Vault · Managed Identity · SAP HANA}%
+\cvtechstack{Python · FastAPI · REST APIs · Azure Functions · Azure Cosmos DB · Azure Key Vault · SAP HANA}%
 }
 
 \cventrykeep
-\cventry{06/2026 - 07/2026}{Data Scientist / AI Engineer}{Tiendas D1}{Intelligent Assistant for NDA Contract Management}{tiendas_d1.png}{%
+\cventry{06/2026 -- 07/2026}{Generative AI Engineer}{Tiendas D1}{AI Assistant for NDA Contract Management}{tiendas_d1.png}{%
 \begin{cvitems}
-  \item Designed an AI-powered assistant for automatic classification of six NDA contract types using Generative AI.
-  \item Defined natural-language workflows to support contract creation, classification, and consultation.
-  \item Designed an integration architecture using Microsoft Azure, Microsoft Teams, and Microsoft Entra ID.
-  \item Evaluated technical risks, quality requirements, and alternatives for language and embedding models.
+  \item Designed a Generative AI assistant (solution-design stage) to classify six planned NDA contract types for the legal team.
+  \item Defined conversational flows for contract creation, classification and consultation.
+  \item Designed the integration architecture on Microsoft Azure with Microsoft Teams and Microsoft Entra ID.
+  \item Evaluated language and embedding model alternatives, technical risks and quality criteria.
 \end{cvitems}%
-\cvtechstack{Generative AI · LLM · Microsoft Azure · Azure OpenAI (evaluated) · Microsoft Teams · Microsoft Entra ID · Prompt Engineering · Azure DevOps (planned repository)}%
+\cvtechstack{Generative AI · LLMs · Embeddings · Azure · Azure OpenAI (evaluated) · Teams · Entra ID}%
 }
 
 \cventrykeep
-\cventry{05/2026 - 06/2026}{AI Engineer}{Agrosuper}{contractor \textperiodcentered\ AI/ML Center of Excellence (CoE)}{agrosuper.png}{%
+\cventry{05/2026 -- 06/2026}{AI Engineer}{Agrosuper}{AI/ML Center of Excellence}{agrosuper.png}{%
 \begin{cvitems}
-  \item Built ML pipelines on Azure Databricks with Python, SQL, and PySpark DataFrames, covering development, training, validation, deployment, inference, monitoring, and lifecycle management.
-  \item Developed distributed ETL and feature-processing jobs in Spark for training and scoring datasets, integrating data validation and scheduled Databricks Jobs.
-  \item Worked within the AI/ML Center of Excellence (CoE), contributing to MLOps standards, architecture guidelines, reusable ML patterns, and standardized project/pipeline structures.
-  \item Defined and applied validation, deployment, and production-readiness practices, including model monitoring, observability, reproducibility, traceability, versioning, and operational documentation.
-  \item Promoted secure development practices across Dev / QA / Prod: access control, secrets management, least-privilege handling of credentials, environment isolation, and controlled production deployments of ML assets.
-  \item Supported teams adopting consistent AI/ML engineering practices on Azure Databricks, combining hands-on pipeline delivery with governance and standardization across the model lifecycle.
+  \item Built ML pipelines on Azure Databricks with Python, PySpark and SQL, covering training, validation, inference and monitoring.
+  \item Contributed reusable standards, architecture guidelines and project templates to the AI/ML Center of Excellence.
+  \item Defined MLOps practices for model monitoring, reproducibility, versioning and CI/CD-driven deployment of ML assets.
+  \item Promoted secure development across Dev/QA/Prod: access control, secrets management and environment separation.
+  \item Mentored data teams adopting these engineering practices on Azure Databricks.
 \end{cvitems}%
-\cvtechstack{Python · SQL · PySpark · Azure Databricks · Spark · ML Pipelines · MLOps · Model Monitoring · CI/CD}%
+\cvtechstack{Python · PySpark · SQL · Azure Databricks · Databricks Jobs · MLOps · Model Monitoring · CI/CD}%
 }
 
 \cventrykeep
-\cventry{03/2026 - 04/2026}{AI Engineer}{Accenture}{contractor}{accenture.png}{%
+\cventry{03/2026 -- 04/2026}{AI Engineer}{Accenture}{Agentic AI \& Multi-Agent Systems}{accenture.png}{%
 \begin{cvitems}
-  \item Designed Agentic AI / Multi-Agent Systems on Azure and Databricks, with orchestrators that receive inputs, call tools/APIs, invoke LLMs, and return structured responses or actions.
-  \item Implemented GenAI pipelines in Python using Prompt Engineering, LangChain/LangGraph patterns, OpenAI APIs, tool calling, and structured outputs for enterprise workflow automation.
-  \item Built agent workflows combining retrieval/tools/APIs with LLMs (RAG where applicable) so agents can fetch context, execute business actions, and produce context-aware responses.
-  \item Integrated REST APIs and internal systems into agent orchestration flows: input $\rightarrow$ orchestrator/agent $\rightarrow$ retrieval/tools/APIs $\rightarrow$ LLM $\rightarrow$ structured response/action.
-  \item Deployed AI components with CI/CD on Azure/Databricks, focusing on reproducible agent pipelines rather than one-off prompt usage against a single LLM.
+  \item Designed agentic AI and multi-agent systems on Azure and Databricks, with orchestrators that call tools and APIs, invoke LLMs and return structured actions.
+  \item Implemented GenAI pipelines in Python with LangChain/LangGraph, OpenAI APIs, tool calling and structured outputs for enterprise workflow automation.
+  \item Built retrieval-augmented (RAG) agent workflows that fetch business context before generating responses.
+  \item Integrated REST APIs and internal systems into agent orchestration flows, with CI/CD for reproducible deployments.
 \end{cvitems}%
-\cvtechstack{Python · Azure · Databricks · Generative AI · AI Agents · LangChain · LangGraph · OpenAI APIs · RAG · Prompt Engineering · REST APIs · CI/CD}%
+\cvtechstack{Python · LangChain · LangGraph · OpenAI APIs · RAG · Tool Calling · Azure · Databricks · REST APIs}%
 }
 
 \cventrykeep
-\cventry{12/2025 - 03/2026}{Data Scientist}{Colmena}{contractor}{colmena.png}{%
+\cventry{12/2025 -- 03/2026}{Data Scientist}{Isapre Colmena}{Snowflake to Azure Databricks Migration}{colmena.png}{%
 \begin{cvitems}
-  \item Migrated 4 productive ML/SQL workloads from Snowflake to Azure Databricks, adapting business logic and ETL into Databricks notebooks and Spark jobs (controlled lift-and-shift).
-  \item Rewrote Snowflake SQL into PySpark/Spark SQL DataFrames: joins, aggregations, window functions (\texttt{ROW\_NUMBER}/\texttt{QUALIFY}), date transformations, and \texttt{MERGE}-style upserts.
-  \item Translated Snowflake constructs to Spark equivalents (\texttt{IFF}/\texttt{DECODE} $\rightarrow$ \texttt{CASE}, window filters, date logic) while preserving functional parity of migrated models.
-  \item Executed migration validations: row counts, null checks, duplicate detection, business-metric reconciliation, and functional checks before cutover.
-  \item Optimized ETL and ML workloads on Azure Databricks with Python, SQL, PySpark, and Spark SQL for production readiness after migration.
-  \item Prepared migrated notebooks/pipelines for productive execution on Azure, validating ML outputs and operational readiness of the four workloads.
+  \item Migrated 4 production ML/SQL workloads from Snowflake to Azure Databricks, preserving business logic and functional parity.
+  \item Rewrote Snowflake SQL into PySpark and Spark SQL: joins, window functions (\texttt{ROW\_NUMBER}/\texttt{QUALIFY}), date logic and \texttt{MERGE}-style upserts.
+  \item Optimized ETL processes and Spark jobs for the migrated workloads.
+  \item Validated each migration with row counts, null and duplicate checks, and business-metric reconciliation before cutover.
 \end{cvitems}%
 \cvtechstack{Python · SQL · PySpark · Spark SQL · Snowflake · Azure Databricks · ETL · Data Validation}%
 }
 
 \cventrykeep
-\cventry{05/2025 - 11/2025}{AI \& Automation Engineer}{Unilever}{contractor}{unilever.png}{%
+\cventry{05/2025 -- 11/2025}{AI \& Automation Engineer}{Unilever}{Payment Application Automation}{unilever.png}{%
 \begin{cvitems}
-  \item Built Python document-processing pipelines for multiple document types (PDFs and other unstructured sources): ingestion, text extraction, parsing, and field structuring.
-  \item Implemented documents $\rightarrow$ ingestion $\rightarrow$ extraction $\rightarrow$ parsing $\rightarrow$ structuring $\rightarrow$ normalization $\rightarrow$ transformation $\rightarrow$ report generation.
-  \item Automated normalization and transformation with regular expressions and tabular/Excel-like outputs to feed operational reporting flows.
-  \item Integrated extraction and reporting steps via REST APIs and JSON on Azure, orchestrating automated report delivery from structured document data.
-  \item Hardened the document automation pipeline with validation of extracted fields and reproducible runs across document batches on Azure.
+  \item Led the technical delivery of the payment-application automation, coordinating the team and training users on the new process.
+  \item Built Python document-extraction pipelines that turn unstructured PDFs and other documents into structured payment data.
+  \item Automated parsing, normalization and validation of extracted fields with reproducible runs across document batches.
+  \item Integrated outputs through REST APIs and automated report generation on Azure.
 \end{cvitems}%
-\cvtechstack{Python · Azure · REST APIs · JSON · Document AI · Data Transformation}%
+\cvtechstack{Python · Document AI · Regular Expressions · REST APIs · JSON · Azure · Process Automation}%
 }
 
 \cventrykeep
-\cventry{01/2025 - 04/2025}{AI Automation Developer}{Megatronix}{contractor}{megatronix.png}{%
+\cventry{01/2025 -- 04/2025}{AI Automation Developer}{Megatronix}{Conversational AI Agents}{megatronix.png}{%
 \begin{cvitems}
-  \item Built conversational AI and automation workflows in n8n as the central orchestration platform for WhatsApp and Instagram lead/support interactions.
-  \item Designed channel event $\rightarrow$ webhook $\rightarrow$ n8n workflow $\rightarrow$ HTTP Request nodes / REST APIs $\rightarrow$ LLM $\rightarrow$ business logic $\rightarrow$ response/action flows.
-  \item Orchestrated lead and customer-support processes with n8n triggers, webhook endpoints, JSON payloads, and LLM API integrations with Prompt Engineering.
-  \item Connected messaging channels to downstream systems through n8n HTTP/API nodes, routing events into automated responses and follow-up actions.
-  \item Delivered workflow automation focused on n8n nodes, webhooks, REST APIs, and LLM-driven conversational agents.
+  \item Built conversational AI agents for WhatsApp and Instagram that handle lead capture and customer-support interactions.
+  \item Designed n8n workflows connecting channel webhooks, REST APIs and LLM APIs to business logic and automated responses.
+  \item Routed leads and follow-up actions into downstream systems through n8n HTTP/API integrations.
 \end{cvitems}%
-\cvtechstack{n8n · REST APIs · Webhooks · JSON · LLM · Prompt Engineering · Workflow Automation}%
+\cvtechstack{n8n · LLM APIs · Prompt Engineering · Webhooks · REST APIs · JSON · WhatsApp · Instagram}%
+}
+
+\cvgroupheader{Previous Professional Experience}{}
+
+\cventrykeep
+\cventry{02/2024 -- 12/2024}{Senior Data Scientist}{Banco Galicia}{Fraud Rules \& Decisioning}{Banco_Galicia.png}{%
+\begin{cvitems}
+  \item Led the fraud rules and decisioning component, coordinating technical work across the teams involved.
+  \item Analyzed fraud and chargeback patterns using Brighterion and Cybersource data to build merchant risk variables.
+  \item Developed a merchant segmentation model in Python on Azure and integrated it with business decision rules.
+  \item Tuned rule thresholds to balance fraud detection against false positives and tracked fraud metrics.
+\end{cvitems}%
+\cvtechstack{Python · SQL · Pandas · NumPy · Scikit-learn · Azure · Fraud Detection · Decision Rules · Segmentation}%
 }
 
 \cventrykeep
-\cventry{02/2024 - 12/2024}{Data Scientist}{Banco Galicia}{contractor}{Banco_Galicia.png}{%
+\cventry{08/2023 -- 01/2024}{Senior Data Scientist / Project Lead}{AB InBev}{Communications Automation}{logo_AB_InBev.png}{%
 \begin{cvitems}
-  \item Developed merchant-risk and fraud-detection models on Azure with Python, Pandas, NumPy, and Scikit-learn (Random Forest), using SMOTE for imbalanced classification.
-  \item Ingested and processed Brighterion and Cybersource data: consolidation of risk variables, cleaning, and feature engineering for merchant scoring.
-  \item Trained and validated classification models with threshold analysis to balance detection performance against false-positive behavior in fraud scoring.
-  \item Combined ML scores with hard rules / business rules in decision systems for merchant risk and chargeback-oriented fraud control.
-  \item Implemented fraud monitoring and production metrics on Azure (precision/recall-oriented evaluation and operational tracking).
+  \item Led the communications-automation project, coordinating the team, deliverables and stakeholder reporting.
+  \item Built an end-to-end Azure Databricks pipeline with PySpark and Spark SQL, from ingestion to campaign-ready audiences.
+  \item Engineered customer-level features and developed a customer segmentation model to personalize communications.
+  \item Presented model results and campaign analytics to business stakeholders.
 \end{cvitems}%
-\cvtechstack{Python · Pandas · NumPy · Scikit-learn · Random Forest · SMOTE · Azure · Fraud Detection · Model Validation}%
+\cvtechstack{Python · SQL · PySpark · Spark SQL · Azure Databricks · Pandas · Feature Engineering · Segmentation}%
 }
 
 \cventrykeep
-\cventry{08/2023 - 01/2024}{Data Scientist}{AB InBev}{contractor}{logo_AB_InBev.png}{%
+\cventry{04/2021 -- 07/2023}{Data Scientist / Project Lead}{Mercado Libre}{Fraud Prevention}{MELI.jpeg}{%
 \begin{cvitems}
-  \item Built distributed feature-generation and audience-processing pipelines with PySpark DataFrames and Spark SQL on Azure Databricks (joins, aggregations, reusable ETL transforms).
-  \item Generated customer-level marketing datasets through Spark cleaning, transformations, and feature generation for segmentation and personalized audiences.
-  \item Automated Databricks notebooks/jobs from ingestion to audience-ready outputs consumed by marketing campaign processes.
-  \item Analyzed segmentation/audience model performance and campaign analytics, presenting results and recommendations to stakeholders.
-  \item Delivered Data Engineering--oriented analytics on Azure Databricks with Python, SQL, and Pandas for dataset preparation and evaluation.
+  \item Led fraud-prevention projects, coordinating Data Science teams and presenting results to stakeholders.
+  \item Developed predictive fraud models in Python with feature engineering, supervised classification and segmentation, training and validating them on Amazon SageMaker.
+  \item Built data workflows on AWS (S3, Glue, Athena, EMR) and applied PCA, K-Means and HDBSCAN to profile fraud behavior.
+  \item Built image-similarity detection with OpenCV (SIFT/SURF) for fraud-related pattern analysis.
+  \item Monitored production model performance with the engineering team responsible for deployment.
 \end{cvitems}%
-\cvtechstack{Python · SQL · Pandas · PySpark · Spark SQL · Azure Databricks · ETL · Feature Engineering}%
+\cvtechstack{Python · SQL · Scikit-learn · Amazon SageMaker · AWS Glue · Amazon Athena · Amazon EMR · OpenCV}%
 }
 
 \cventrykeep
-\cventry{04/2021 - 07/2023}{Data Scientist}{Mercado Libre}{}{MELI.jpeg}{%
+\cventry{08/2019 -- 03/2021}{Data Scientist}{Ixpandit -- Fintech Factory}{Credit Scoring}{ixpandit.png}{%
 \begin{cvitems}
-  \item Led a 3-person Data Science team on fraud prevention, designing risk-scoring pipelines with Python, SQL, Pandas, NumPy, and Scikit-learn on AWS.
-  \item Used Amazon S3 for dataset storage, AWS Glue for ETL, Athena for analytical SQL, EMR for distributed processing, and SageMaker for ML experimentation, training, and validation.
-  \item Implemented supervised classification and Feature Engineering for fraud/risk scoring, combining ML outputs with fraud business rules in high-volume decision systems.
-  \item Developed fraud profiling and segmentation with PCA, K-Means, and HDBSCAN to identify behavioral patterns and clusters in transactional data.
-  \item Built image-similarity detection with OpenCV, SIFT/SURF, and feature matching for fraud-related image pattern analysis.
-  \item Supported scoring and monitoring workflows on SageMaker/Jupyter for high-volume transactions, including validation and fraud/risk metric tracking.
+  \item Owned credit-scoring models end to end for new and renewing customers, from data preparation to production monitoring.
+  \item Built features and supervised classification models, including logistic regression scorecards.
+  \item Developed Python/SQL scoring pipelines and containerized components with Docker.
+  \item Monitored scorecard performance in production and made periodic adjustments as metrics drifted.
 \end{cvitems}%
-\cvtechstack{Python · SQL · Pandas · NumPy · Scikit-learn · OpenCV · AWS · SageMaker · Glue · S3 · Athena · EMR · Fraud Detection}%
+\cvtechstack{Python · SQL · Pandas · Scikit-learn · Logistic Regression · Docker · Jupyter · Credit Risk Modeling}%
 }
 
-\cventrykeep
-\cventry{08/2019 - 03/2021}{Data Scientist}{Ixpandit}{}{ixpandit.png}{%
-\begin{cvitems}
-  \item Developed Credit Risk scorecards with Logistic Regression / supervised classification (Python, Pandas, NumPy, Scikit-learn) for new customers and renewing customers.
-  \item Executed data $\rightarrow$ EDA/cleaning $\rightarrow$ Feature Engineering $\rightarrow$ training $\rightarrow$ validation $\rightarrow$ scorecard/scoring $\rightarrow$ monitoring, including missing-value treatment and variable selection.
-  \item Built SQL/Python ETL and scoring pipelines for lending decisions, with model validation and classification-metric monitoring in production.
-  \item Containerized scoring/validation components with Docker and ran experimentation in Jupyter Notebook.
-  \item Monitored scorecard performance over time and recalibrated scoring pipelines for new vs.\ renewer portfolios as metrics drifted.
-\end{cvitems}%
-\cvtechstack{Python · SQL · Pandas · NumPy · Scikit-learn · Docker · Jupyter · Credit Risk Modeling · Model Validation}%
-}
-
-\cventrylegacy{09/2018 - 07/2019}{Management Control Analyst}{Inworx}{}{inworx.jpg}{%
+\cventrylegacy{09/2018 -- 07/2019}{Management Control Analyst}{Inworx}{}{inworx.jpg}{%
 \begin{cvitemslegacy}
-  \item Supported projects, management control, and business reporting.
+  \item Supported management control, project tracking and business reporting.
 \end{cvitemslegacy}%
 }
 
-\cventrylegacy{10/2015 - 08/2018}{Risk Management Analyst}{QBE Seguros La Buenos Aires}{}{qbe.jpeg}{%
+\cventrylegacy{10/2015 -- 08/2018}{Risk Management Analyst}{QBE Insurance}{}{qbe.jpeg}{%
 \begin{cvitemslegacy}
-  \item Assessed corporate risks, designed mitigation plans, and monitored their execution.
+  \item Assessed corporate risks, designed mitigation plans and monitored their execution.
 \end{cvitemslegacy}%
 }
 
-\cventrylegacy{03/2013 - 09/2015}{Administrative Analyst}{Rosa Ban Plásticos}{}{rbp.jpg}{%
+\cventrylegacy{03/2013 -- 09/2015}{Administrative \& Accounting Analyst}{Rosa Ban Plásticos}{}{rbp.jpg}{%
 \begin{cvitemslegacy}
-  \item Supported operational reporting and planning for administrative workflows.
+  \item Handled administrative and accounting tasks, supporting operational reporting and planning.
 \end{cvitemslegacy}%
 }
 \par\vspace{0.6em}%
