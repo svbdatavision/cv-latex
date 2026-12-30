@@ -4,7 +4,7 @@
 Requires only Python + built PDFs. Optional content-text checks run when
 ``pdftotext`` (poppler-utils) is available; otherwise source .tex markers
 are validated instead so ``make check`` works without Poppler. Link checks
-run when ``pypdf`` is importable.
+run when ``pypdf`` is importable; font checks run when ``pdffonts`` is available.
 """
 
 from __future__ import annotations
@@ -249,6 +249,39 @@ def validate_pdf_text(key: str, text: str) -> None:
             raise AssertionError(f"pdfs: {key} missing Arcos Dorados marker {marker!r}")
 
 
+# Words with fi/fl/ff ligatures and accents that ATS parsers must extract verbatim.
+EXTRACTION_WORDS = {
+    "en": ("Certified", "workflows", "Databricks Certified Generative AI Engineer Associate",
+           "Databricks Certified Machine Learning Engineer Associate", "Plásticos", "Empatía"),
+    "es": ("Certified", "finalizar", "Databricks Certified Generative AI Engineer Associate",
+           "Databricks Certified Machine Learning Engineer Associate", "Económicas", "Diseñé",
+           "Inglés", "FORMACIÓN ACADÉMICA"),
+}
+BAD_CHARS = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\ufffd\ufb00-\ufb06]")
+
+
+def validate_extraction(key: str, text: str) -> None:
+    flat = re.sub(r"\s+", " ", text)
+    for word in EXTRACTION_WORDS[lang_of(key)]:
+        if key.endswith("short") and word == "Empatía":
+            continue
+        if word not in flat:
+            raise AssertionError(f"pdfs: {key} text extraction lost {word!r}")
+    bad = BAD_CHARS.search(text)
+    if bad:
+        raise AssertionError(f"pdfs: {key} extracted text has unexpected character {bad.group(0)!r}")
+
+
+def validate_fonts(key: str, path: Path) -> None:
+    out = subprocess.check_output(["pdffonts", str(path)], text=True, errors="replace")
+    for line in out.splitlines()[2:]:
+        if "Type 3" in line:
+            raise AssertionError(f"pdfs: {key} uses a Type 3 font: {line.split()[0]}")
+        cols = line.split()
+        if len(cols) >= 4 and cols[-3] != "yes":
+            raise AssertionError(f"pdfs: {key} font without Unicode map: {cols[0]}")
+
+
 def validate_pdf_structure(key: str, path: Path) -> str:
     try:
         from pypdf import PdfReader
@@ -311,12 +344,24 @@ def main() -> int:
             validate_markers("pdfs", pdf_texts)
             for key, text in pdf_texts.items():
                 validate_pdf_text(key, text)
+                validate_extraction(key, text)
         except AssertionError as exc:
             print(f"FAIL: {exc}", file=sys.stderr)
             return 1
         pdf_note = "pdf text checks: on"
     else:
         pdf_note = "pdf text checks: skipped (pdftotext not installed; source checks used)"
+
+    if shutil.which("pdffonts"):
+        try:
+            for key, path in PDFS.items():
+                validate_fonts(key, path)
+        except AssertionError as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 1
+        font_note = "font checks: on (no Type 3, Unicode maps present)"
+    else:
+        font_note = "font checks: skipped (pdffonts not installed)"
 
     try:
         struct_notes = {k: validate_pdf_structure(k, p) for k, p in PDFS.items()}
@@ -328,6 +373,7 @@ def main() -> int:
     print("OK: four distinct short/expanded CV PDFs validated")
     print(f"  {pdf_note}")
     print(f"  {struct_note}")
+    print(f"  {font_note}")
     for k, p in PDFS.items():
         print(f"  {k}: {p.relative_to(ROOT)} ({p.stat().st_size} bytes)")
     return 0

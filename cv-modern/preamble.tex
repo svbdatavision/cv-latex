@@ -4,6 +4,11 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+% Scalable Type 1 Latin Modern with ToUnicode maps: without it T1 can fall back to bitmap Type 3
+% fonts (no cm-super), which breaks ATS text extraction of ligatures and accents.
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
 
 \usepackage{xcolor}
 \definecolor{cvlink}{rgb}{0,0,0.2}
