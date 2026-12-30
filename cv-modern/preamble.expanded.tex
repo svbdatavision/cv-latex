@@ -4,3 +4,24 @@
 % Keep experience blocks from splitting awkwardly across pages.
 \usepackage{needspace}
 \newcommand{\cventrykeep}{\Needspace{3.2\baselineskip}}
+
+% Comma-separated skill list that wraps only between skills; the "·" separator is dropped at line breaks.
+\usepackage{etoolbox}
+\newif\ifcvskillfirst
+\newcommand{\cvskillflowsep}{\nobreak\ \discretionary{}{}{\textperiodcentered}\nobreak\ }
+\newcommand{\cvskillflowitem}[1]{%
+  \ifcvskillfirst\cvskillfirstfalse\else\cvskillflowsep\fi
+  \mbox{#1}%
+}
+\newcommand{\cvskillflow}[1]{%
+  \begingroup
+  \small\color{cvskills}%
+  \raggedright\exhyphenpenalty=0\relax
+  % Finite ragged-right stretch lets TeX rebalance lines instead of leaving one skill alone on the last line.
+  \rightskip=0pt plus 0.5\linewidth\relax
+  \parfillskip=0pt plus 0.5\linewidth\relax
+  \noindent\cvskillfirsttrue
+  \forcsvlist{\cvskillflowitem}{#1}\par
+  \endgroup
+  \vspace{\cvskillitemsafter}%
+}
