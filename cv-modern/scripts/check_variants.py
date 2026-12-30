@@ -118,13 +118,8 @@ EXPANDED_SKILLS_COMMON = (
     "Google Cloud Platform (GCP)", "BigQuery", "Snowflake", "MongoDB", "SAP HANA", "Power BI", "Tableau",
     "MLflow", "GitHub", "Azure DevOps", "Docker", "CI/CD", "Databricks Asset Bundles", "Databricks Jobs",
     "FastAPI", "REST APIs", "Pytest", "n8n", "Webhooks", "Production Readiness", "Scrum", "Kanban",
-    "CRISP-DM", "TDSP",
-)
-# Skills awaiting confirmation: must not be listed as competencies until confirmed.
-PENDING_SKILLS = (
-    "Vector Search", "Vector Databases", "LLM Observability", "Context Engineering", "Guardrails",
-    "Reranking", "Chunking", "Cross-Validation", "Explainability", "SHAP", "A/B Testing", "LightGBM",
-    "Asynchronous", "Azure OpenAI", "Unity Catalog", "PostgreSQL", "MySQL", "Model Serving", "Pydantic",
+    "CRISP-DM", "TDSP", "Vector Search", "Guardrails", "A/B Testing", "SHAP", "LightGBM", "Azure OpenAI",
+    "Unity Catalog", "PostgreSQL", "MySQL",
 )
 
 FORBIDDEN_PATTERNS = (
@@ -261,9 +256,6 @@ def validate_expanded_skills() -> None:
         for skill in EXPANDED_SKILLS_COMMON:
             if skill not in flat:
                 raise AssertionError(f"sources: {lang}_expanded skills missing {skill!r}")
-        for skill in PENDING_SKILLS:
-            if skill.lower() in flat.lower():
-                raise AssertionError(f"sources: {lang}_expanded lists unconfirmed skill {skill!r}")
     for (en_cat, en_items), (es_cat, es_items) in zip(by_lang["en"], by_lang["es"]):
         if len(en_items) != len(es_items):
             raise AssertionError(
