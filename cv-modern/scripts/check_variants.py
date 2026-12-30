@@ -97,6 +97,14 @@ LANGUAGES = {
     "es": ("Español – Nativo", "Inglés – Intermedio alto (B2)"),
 }
 
+# Test-suite results (Arcos Dorados DEV invoices and unit tests, Colsubsidio tests): expanded CVs only.
+TEST_METRICS = ("58", "213", "411")
+# Scope metrics kept in every CV (Isapre Colmena workloads, Tiendas D1 NDA types).
+SCOPE_METRICS = {
+    "en": ("four production Machine Learning and SQL workloads", "six NDA contract types"),
+    "es": ("cuatro cargas de trabajo productivas", "seis tipologías de contratos NDA"),
+}
+
 FORBIDDEN_PATTERNS = (
     r"Selected Client Projects",
     r"Proyectos (de cliente|seleccionados)",
@@ -244,16 +252,26 @@ def validate_pdf_text(key: str, text: str) -> None:
     if has_community != key.endswith("expanded"):
         raise AssertionError(f"pdfs: {key} community section presence is wrong")
 
-    for marker in ("LLM-as-a-Judge", "58", "213"):
+    if "LLM-as-a-Judge" not in flat:
+        raise AssertionError(f"pdfs: {key} missing Arcos Dorados marker 'LLM-as-a-Judge'")
+
+    for metric in TEST_METRICS:
+        present = re.search(rf"\b{metric}\b", flat) is not None
+        if present != key.endswith("expanded"):
+            raise AssertionError(
+                f"pdfs: {key} test metric {metric!r} must appear only in expanded CVs"
+            )
+
+    for marker in SCOPE_METRICS[lang]:
         if marker not in flat:
-            raise AssertionError(f"pdfs: {key} missing Arcos Dorados marker {marker!r}")
+            raise AssertionError(f"pdfs: {key} missing scope metric {marker!r}")
 
 
 # Words with fi/fl/ff ligatures and accents that ATS parsers must extract verbatim.
 EXTRACTION_WORDS = {
-    "en": ("Certified", "workflows", "Databricks Certified Generative AI Engineer Associate",
+    "en": ("Certified", "flows", "MLflow", "Databricks Certified Generative AI Engineer Associate",
            "Databricks Certified Machine Learning Engineer Associate", "Plásticos", "Empatía"),
-    "es": ("Certified", "finalizar", "Databricks Certified Generative AI Engineer Associate",
+    "es": ("Certified", "finalizar", "flujos", "MLflow", "Databricks Certified Generative AI Engineer Associate",
            "Databricks Certified Machine Learning Engineer Associate", "Económicas", "Diseñé",
            "Inglés", "FORMACIÓN ACADÉMICA"),
 }
