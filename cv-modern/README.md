@@ -14,11 +14,11 @@ Short and expanded content are independent directories. Editing `content/*/expan
 ```text
 content/
 ├── en/
-│   ├── short/              # short EN (summary, skills, experience, projects, certs)
+│   ├── short/              # short EN (header, summary, skills, experience, certs)
 │   ├── expanded/           # expanded EN
 │   ├── 40-education.tex    # shared EN education
 │   ├── 50-languages.tex
-│   └── 55-community.tex
+│   └── 55-community.tex    # expanded CVs only
 └── es/
     ├── short/              # short ES
     ├── expanded/           # ampliado ES
@@ -27,7 +27,9 @@ content/
     └── 55-community.tex
 ```
 
-Recent client engagements (Arcos Dorados, Colcomercio, Colsubsidio, Aurora/HeliOS) live in `*/30-experience.tex` with the rest of professional experience. Databricks certifications live in `*/45-certifications.tex`.
+`*/30-experience.tex` holds the 18 experience entries in two groups: the Data Science & AI consulting block (`\cvgroupheader`, 11 client engagements since 01/2025) and previous professional experience. Short CVs list early-career roles with `\cventryoneline`; expanded CVs add bullets and a tech stack per entry. Databricks certifications live in `*/45-certifications.tex`. Community projects are only included by the expanded mains.
+
+`make check` validates the entry order, dates and consulting grouping, page counts (2 short / 4 expanded), clickable Databricks links, education and language wording, and that community projects appear only in expanded CVs.
 
 ## Build
 
@@ -44,7 +46,7 @@ make clean
 make distclean
 ```
 
-`make check` only needs Python. If `pdftotext` (poppler-utils) is installed it also validates PDF text; otherwise it validates the separated `.tex` sources.
+`make check` only needs Python. If `pdftotext` (poppler-utils) is installed it also validates PDF text, and with `pypdf` it checks page counts and links; otherwise it validates the separated `.tex` sources.
 
 ## Outputs
 

@@ -136,27 +136,33 @@
 }
 
 \newenvironment{cvitems}{%
-  \begin{itemize}[leftmargin=1.1em, itemsep=0.85pt, topsep=1.0pt, parsep=0pt, partopsep=0pt, after=\vspace{0pt}]%
+  \begin{itemize}[leftmargin=1.1em, itemsep=0.85pt, topsep=1.0pt, parsep=0pt, partopsep=0pt]%
 }{%
   \end{itemize}%
 }
 
 \newenvironment{cvitemscompact}{%
-  \begin{itemize}[leftmargin=1.05em, itemsep=0.85pt, topsep=1.25pt, parsep=0pt, partopsep=0pt, after=\vspace{0pt}]%
+  \begin{itemize}[leftmargin=1.05em, itemsep=0.85pt, topsep=1.25pt, parsep=0pt, partopsep=0pt]%
 }{%
   \end{itemize}%
 }
 
 \newenvironment{cvitemslegacy}{%
-  \begin{itemize}[leftmargin=1em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt, after=\vspace{0pt}]%
+  \begin{itemize}[leftmargin=1em, itemsep=0.5pt, topsep=1pt, parsep=0pt, partopsep=0pt]%
 }{%
   \end{itemize}%
 }
 
 % --- Logos ---
+% Fit every entry logo inside the same width x height box so square and wide marks read at similar weight.
+\newlength{\cvlogomaxheight}
+\setlength{\cvlogomaxheight}{0.80cm}
+\newlength{\cvlogoonelineheight}
+\setlength{\cvlogoonelineheight}{0.40cm}
+
 \newcommand{\cvprintlogo}[1]{%
   \IfFileExists{assets/logos/#1}{%
-    \includegraphics[width=\cvlogowidth,keepaspectratio]{assets/logos/#1}}%
+    \includegraphics[width=\cvlogowidth,height=\cvlogomaxheight,keepaspectratio]{assets/logos/#1}}%
   {}%
 }
 
@@ -227,6 +233,34 @@
   \cventry@core{#1}{#2}{#3}{#4}{#5}{#6}{\cventrylegacyvspace}%
 }
 
+% Grouping inside Experience (consulting block / previous experience): #1 title, #2 period (may be empty)
+\newcommand{\cvgroupheader}[2]{%
+  \Needspace{6\baselineskip}%
+  \vspace{0.5em}%
+  \noindent
+  \textcolor{cvlink}{\rule[-0.22em]{2.2pt}{1.05em}}\hspace{0.5em}%
+  {\normalsize\bfseries\color{cvperiod}#1}%
+  \def\cv@groupperiod{#2}%
+  \def\cv@groupempty{}%
+  \ifx\cv@groupperiod\cv@groupempty
+  \else
+    \hfill{\small\bfseries\color{cvmuted}#2}%
+  \fi
+  \par
+  \vspace{0.12em}%
+}
+
+% Single-line entry without bullets (early-career roles in short CVs): #1 period, #2 role, #3 company, #4 logo
+\newcommand{\cventryoneline}[4]{%
+  \vspace{0.2em}%
+  \noindent
+  {\small\bfseries\color{cvtext}#2}\hspace{0.28em}{\color{cvmuted}\textemdash}\hspace{0.28em}{\small\color{cvmuted}#3}%
+  \hfill{\small\bfseries\color{cvperiod}#1}%
+  \makebox[\cvlogocolwidth][r]{%
+    \IfFileExists{assets/logos/#4}{\raisebox{\dimexpr0.5ex-0.5\height\relax}[0pt][0pt]{\includegraphics[width=\cvlogowidth,height=\cvlogoonelineheight,keepaspectratio]{assets/logos/#4}}}{}}%
+  \par
+}
+
 % --- Education (single-line compact; legacy 5-arg form) ---
 \newcommand{\cveducationinline}[5]{%
   \noindent
@@ -254,7 +288,7 @@
 
 % Education entry without graduation date: #1 program line, #2 institution, #3 logoA, #4 logoB
 \newcommand{\cveducationentry}[4]{%
-  \vspace*{-1.20em}%
+  \vspace*{-0.80em}%
   \noindent
   \def\cv@entrylogoA{#3}%
   \def\cv@entrylogoB{#4}%
@@ -351,7 +385,12 @@
   \noindent{\footnotesize\color{cvtext}#1\par}%
 }
 
-\newcommand{\cvcommunityitem}[2]{%
-  \noindent{\footnotesize\color{cvtext}\textbf{#1}\hspace{0.2em}{\color{cvmuted}\textemdash}\hspace{0.2em}#2\par}%
-  \vspace{0.06em}%
+% #1 initiative, #2 role/description, #3 logo
+\newcommand{\cvcommunityitem}[3]{%
+  \noindent
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}m{\dimexpr\textwidth-\cvlogocolwidth\relax}@{}>{\raggedleft\arraybackslash}m{\cvlogocolwidth}@{}}
+    {\small\color{cvtext}\textbf{#1}\hspace{0.28em}{\color{cvmuted}\textemdash}\hspace{0.28em}#2} &
+    \IfFileExists{assets/logos/#3}{\includegraphics[width=\cvlogowidth,height=\cvlogoonelineheight,keepaspectratio]{assets/logos/#3}}{} \\
+  \end{tabular}\par
+  \vspace{0.1em}%
 }
