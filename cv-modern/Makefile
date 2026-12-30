@@ -62,7 +62,7 @@ ES_EXPANDED_CONTENT := \
 	$(addprefix content/es/,$(SHARED_BASENAMES))
 
 LOGOS := $(wildcard assets/logos/*)
-PHOTO := ../images/CV_photo.png
+PHOTO := ../images/CV_photo_cv.jpg
 
 SHARED_DEPS := preamble.tex layout.sty $(LOGOS) $(PHOTO)
 EXPANDED_DEPS := preamble.expanded.tex $(SHARED_DEPS)
