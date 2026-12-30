@@ -105,13 +105,35 @@ SCOPE_METRICS = {
     "es": ("cuatro cargas de trabajo productivas", "seis tipologías de contratos NDA"),
 }
 
+# Expanded technical skills: six categories, no repeats, same count per category in EN and ES.
+SKILL_CATEGORIES = 6
+# Official tool/technique names that both expanded CVs must list verbatim.
+EXPANDED_SKILLS_COMMON = (
+    "LLMs", "RAG", "Embeddings", "NLP", "OCR", "Document AI", "LLM-as-a-Judge", "LangChain", "LangGraph",
+    "Structured Outputs", "XGBoost", "Random Forest", "SVM", "PCA", "K-Means", "DBSCAN", "HDBSCAN",
+    "ARIMA", "SARIMA", "CNN", "RNN", "Scikit-learn", "Pandas", "NumPy", "OpenCV", "Python", "JavaScript",
+    "PySpark", "Apache Spark", "Spark SQL", "ETL/ELT", "Delta Lake", "Azure Databricks", "Microsoft Fabric",
+    "Fabric Data Agents", "Azure AI Foundry", "Azure AI Search", "Azure Functions", "Azure Cosmos DB",
+    "Azure Key Vault", "Microsoft Entra ID", "Lakehouse", "Direct Lake", "Amazon SageMaker",
+    "Google Cloud Platform (GCP)", "BigQuery", "Snowflake", "MongoDB", "SAP HANA", "Power BI", "Tableau",
+    "MLflow", "GitHub", "Azure DevOps", "Docker", "CI/CD", "Databricks Asset Bundles", "Databricks Jobs",
+    "FastAPI", "REST APIs", "Pytest", "n8n", "Webhooks", "Production Readiness", "Scrum", "Kanban",
+    "CRISP-DM", "TDSP",
+)
+# Skills awaiting confirmation: must not be listed as competencies until confirmed.
+PENDING_SKILLS = (
+    "Vector Search", "Vector Databases", "LLM Observability", "Context Engineering", "Guardrails",
+    "Reranking", "Chunking", "Cross-Validation", "Explainability", "SHAP", "A/B Testing", "LightGBM",
+    "Asynchronous", "Azure OpenAI", "Unity Catalog", "PostgreSQL", "MySQL", "Model Serving", "Pydantic",
+)
+
 FORBIDDEN_PATTERNS = (
     r"Selected Client Projects",
     r"Proyectos (de cliente|seleccionados)",
     r"\b28\s+(of|de)\s+34\b",
     r"courses completed|materias aprobadas",
     r"\b(Degree|Bachelor|Graduated|Licenciad[oa]|Egresad[oa]|Título)\b",
-    r"\b(Advanced|Fluent|C1)\b",
+    r"\b(Advanced(?! SQL\b)|Fluent|C1)\b",
     r"[Nn]ivel avanzado|Avanzado|Fluido",
     r"\bContractor\b|\bcontractor\b",
 )
@@ -211,6 +233,44 @@ def validate_experience_sources() -> None:
             raise AssertionError(f"sources: {key} community section presence is wrong")
 
 
+SKILL_FLOW_RE = re.compile(r"\\cvskillcategory\{(?P<cat>[^{}]*)\}\s*\\cvskillflow\{(?P<items>(?:[^{}]|\{[^{}]*\})*)\}")
+
+
+def expanded_skills(lang: str) -> list[tuple[str, list[str]]]:
+    tex = (SOURCES[f"{lang}_expanded"] / "20-skills.tex").read_text(encoding="utf-8")
+    cats = []
+    for m in SKILL_FLOW_RE.finditer(tex):
+        items = re.findall(r"\{[^{}]*\}|[^,]+", m.group("items"))
+        cats.append((m.group("cat"), [i.strip().strip("{}").strip() for i in items if i.strip()]))
+    return cats
+
+
+def validate_expanded_skills() -> None:
+    by_lang = {lang: expanded_skills(lang) for lang in ("en", "es")}
+    for lang, cats in by_lang.items():
+        if len(cats) != SKILL_CATEGORIES:
+            raise AssertionError(f"sources: {lang}_expanded has {len(cats)} skill categories, expected {SKILL_CATEGORIES}")
+        seen: dict[str, str] = {}
+        for cat, items in cats:
+            for item in items:
+                norm = item.lower()
+                if norm in seen:
+                    raise AssertionError(f"sources: {lang}_expanded skill {item!r} repeated in {seen[norm]!r} and {cat!r}")
+                seen[norm] = cat
+        flat = " · ".join(i for _, items in cats for i in items)
+        for skill in EXPANDED_SKILLS_COMMON:
+            if skill not in flat:
+                raise AssertionError(f"sources: {lang}_expanded skills missing {skill!r}")
+        for skill in PENDING_SKILLS:
+            if skill.lower() in flat.lower():
+                raise AssertionError(f"sources: {lang}_expanded lists unconfirmed skill {skill!r}")
+    for (en_cat, en_items), (es_cat, es_items) in zip(by_lang["en"], by_lang["es"]):
+        if len(en_items) != len(es_items):
+            raise AssertionError(
+                f"sources: skill category {en_cat!r}/{es_cat!r} has {len(en_items)} EN vs {len(es_items)} ES items"
+            )
+
+
 def pdf_company(company: str) -> str:
     return company.replace(" -- ", " – ")
 
@@ -265,6 +325,11 @@ def validate_pdf_text(key: str, text: str) -> None:
     for marker in SCOPE_METRICS[lang]:
         if marker not in flat:
             raise AssertionError(f"pdfs: {key} missing scope metric {marker!r}")
+
+    if key.endswith("expanded"):
+        for skill in EXPANDED_SKILLS_COMMON:
+            if skill not in flat:
+                raise AssertionError(f"pdfs: {key} skills section lost {skill!r}")
 
 
 # Words with fi/fl/ff ligatures and accents that ATS parsers must extract verbatim.
@@ -352,6 +417,7 @@ def main() -> int:
     try:
         validate_markers("sources", source_texts)
         validate_experience_sources()
+        validate_expanded_skills()
     except AssertionError as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
