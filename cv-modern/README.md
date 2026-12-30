@@ -57,7 +57,7 @@ make distclean
 | English | Expanded | `build/en/CV_von_Bergen_Sebastian_expanded.pdf` |
 | Spanish | Ampliado | `build/es/CV_von_Bergen_Sebastian_es_ampliado.pdf` |
 
-Photo: `../images/CV_photo.png`.
+Photo: `../images/CV_photo_cv.jpg`, a 600×600 JPEG derived from the original `../images/CV_photo.png` (kept unchanged) so each PDF stays under 1.5 MB.
 
 ## Workiva one-shot (EN only)
 
