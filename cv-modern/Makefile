@@ -1,129 +1,146 @@
-# Bilingual build for cv-modern (shared layout; language + variant content).
+# Bilingual build for cv-modern (shared layout and job data; language + variant content).
 #
-# Variants:
-#   short     — original/resumido CVs (default; frozen content under content/*/short/)
-#   expanded  — CV Ampliado / Expanded CV (content/*/expanded/)
+# Current CVs (default):
+#   ai        — AI Engineering, 2 pages   (content/*/ai/)
+#   ds        — Data Science, 2 pages     (content/*/ds/)
+#   integral  — Integral / ampliado, 4 pages (content/*/expanded/)
+# Job facts (titles, companies, periods, projects, logos) live once per language in
+# content/<lang>/jobs.tex; the contact line lives in content/contact.tex.
 #
-# Outputs (short — default):
+# Outputs:
+#   build/en/CV_Sebastian_von_Bergen_AI_Engineering_EN.pdf
+#   build/es/CV_Sebastian_von_Bergen_AI_Engineering_ES.pdf
+#   build/en/CV_Sebastian_von_Bergen_Data_Science_EN.pdf
+#   build/es/CV_Sebastian_von_Bergen_Data_Science_ES.pdf
+#   build/en/CV_Sebastian_von_Bergen_Integral_EN.pdf
+#   build/es/CV_Sebastian_von_Bergen_Integral_ES.pdf
+#
+# Legacy (original short CVs, frozen under content/*/short/):
 #   build/en/CV_von_Bergen_Sebastian.pdf
 #   build/es/CV_von_Bergen_Sebastian_es.pdf
 #
-# Outputs (expanded / ampliado):
-#   build/en/CV_von_Bergen_Sebastian_expanded.pdf
-#   build/es/CV_von_Bergen_Sebastian_es_ampliado.pdf
-#
 # Usage:
-#   make                 # short EN + ES (default; unchanged)
-#   make en / make es
-#   make expanded        # expanded EN + ES
-#   make en-expanded / make es-expanded
-#   make everything      # short + expanded (four PDFs)
-#   make check           # regression guard for four distinct variants
+#   make                 # the six current CVs
+#   make ai / make ds / make integral
+#   make en-ai es-ai en-ds es-ds en-integral es-integral
+#   make legacy          # original short EN + ES
+#   make everything      # six current CVs + legacy
+#   make check           # regression guard for the six current CVs
+#   make dist            # copy the six current CVs to dist/
 
 TEX := pdflatex
 TEXFLAGS := -interaction=nonstopmode -halt-on-error
 
-JOBNAME_EN := CV_von_Bergen_Sebastian
-JOBNAME_ES := CV_von_Bergen_Sebastian_es
-JOBNAME_EN_EXPANDED := CV_von_Bergen_Sebastian_expanded
-JOBNAME_ES_EXPANDED := CV_von_Bergen_Sebastian_es_ampliado
+OUTDIR_EN := build/en
+OUTDIR_ES := build/es
+DISTDIR := dist
 
-SHORT_BASENAMES := \
-	00-header.tex \
-	10-summary.tex \
-	20-skills.tex \
-	30-experience.tex \
-	45-certifications.tex
-
-SHARED_BASENAMES := \
-	40-education.tex \
-	50-languages.tex \
-	55-community.tex
-
-EN_SHORT_CONTENT := $(addprefix content/en/short/,$(SHORT_BASENAMES)) \
-	$(addprefix content/en/,$(SHARED_BASENAMES))
-ES_SHORT_CONTENT := $(addprefix content/es/short/,$(SHORT_BASENAMES)) \
-	$(addprefix content/es/,$(SHARED_BASENAMES))
-
-EN_EXPANDED_CONTENT := \
-	content/en/expanded/00-header.tex \
-	content/en/expanded/10-summary.tex \
-	content/en/expanded/20-skills.tex \
-	content/en/expanded/30-experience.tex \
-	content/en/expanded/45-certifications.tex \
-	$(addprefix content/en/,$(SHARED_BASENAMES))
-
-ES_EXPANDED_CONTENT := \
-	content/es/expanded/00-header.tex \
-	content/es/expanded/10-summary.tex \
-	content/es/expanded/20-skills.tex \
-	content/es/expanded/30-experience.tex \
-	content/es/expanded/45-certifications.tex \
-	$(addprefix content/es/,$(SHARED_BASENAMES))
+JOB_EN_AI := CV_Sebastian_von_Bergen_AI_Engineering_EN
+JOB_ES_AI := CV_Sebastian_von_Bergen_AI_Engineering_ES
+JOB_EN_DS := CV_Sebastian_von_Bergen_Data_Science_EN
+JOB_ES_DS := CV_Sebastian_von_Bergen_Data_Science_ES
+JOB_EN_INTEGRAL := CV_Sebastian_von_Bergen_Integral_EN
+JOB_ES_INTEGRAL := CV_Sebastian_von_Bergen_Integral_ES
+JOB_EN_LEGACY := CV_von_Bergen_Sebastian
+JOB_ES_LEGACY := CV_von_Bergen_Sebastian_es
 
 LOGOS := $(wildcard assets/logos/*)
 PHOTO := ../images/CV_photo_cv.jpg
 
 SHARED_DEPS := preamble.tex layout.sty $(LOGOS) $(PHOTO)
-EXPANDED_DEPS := preamble.expanded.tex $(SHARED_DEPS)
+CURRENT_DEPS := preamble.expanded.tex content/contact.tex $(SHARED_DEPS)
 
-OUTDIR_EN := build/en
-OUTDIR_ES := build/es
-PDF_EN := $(OUTDIR_EN)/$(JOBNAME_EN).pdf
-PDF_ES := $(OUTDIR_ES)/$(JOBNAME_ES).pdf
-PDF_EN_EXPANDED := $(OUTDIR_EN)/$(JOBNAME_EN_EXPANDED).pdf
-PDF_ES_EXPANDED := $(OUTDIR_ES)/$(JOBNAME_ES_EXPANDED).pdf
+VARIANT_BASENAMES := 00-header.tex 10-summary.tex 20-skills.tex 30-experience.tex
+LANG_SHARED = content/$(1)/jobs.tex content/$(1)/40-education.tex content/$(1)/50-languages.tex
 
-.PHONY: all standard short expanded en es en-expanded es-expanded everything check clean distclean
+EN_AI_CONTENT := $(addprefix content/en/ai/,$(VARIANT_BASENAMES)) content/en/short/45-certifications.tex $(call LANG_SHARED,en)
+ES_AI_CONTENT := $(addprefix content/es/ai/,$(VARIANT_BASENAMES)) content/es/short/45-certifications.tex $(call LANG_SHARED,es)
+EN_DS_CONTENT := $(addprefix content/en/ds/,$(VARIANT_BASENAMES)) content/en/short/45-certifications.tex $(call LANG_SHARED,en)
+ES_DS_CONTENT := $(addprefix content/es/ds/,$(VARIANT_BASENAMES)) content/es/short/45-certifications.tex $(call LANG_SHARED,es)
+EN_INTEGRAL_CONTENT := $(addprefix content/en/expanded/,$(VARIANT_BASENAMES)) content/en/expanded/45-certifications.tex \
+	$(call LANG_SHARED,en) content/en/55-community.tex
+ES_INTEGRAL_CONTENT := $(addprefix content/es/expanded/,$(VARIANT_BASENAMES)) content/es/expanded/45-certifications.tex \
+	$(call LANG_SHARED,es) content/es/55-community.tex
+EN_LEGACY_CONTENT := $(addprefix content/en/short/,$(VARIANT_BASENAMES) 45-certifications.tex) \
+	content/en/40-education.tex content/en/50-languages.tex
+ES_LEGACY_CONTENT := $(addprefix content/es/short/,$(VARIANT_BASENAMES) 45-certifications.tex) \
+	content/es/40-education.tex content/es/50-languages.tex
 
-# Default keeps historical behavior: short bilingual CVs only.
-all: en es
-standard: all
-short: all
+PDF_EN_AI := $(OUTDIR_EN)/$(JOB_EN_AI).pdf
+PDF_ES_AI := $(OUTDIR_ES)/$(JOB_ES_AI).pdf
+PDF_EN_DS := $(OUTDIR_EN)/$(JOB_EN_DS).pdf
+PDF_ES_DS := $(OUTDIR_ES)/$(JOB_ES_DS).pdf
+PDF_EN_INTEGRAL := $(OUTDIR_EN)/$(JOB_EN_INTEGRAL).pdf
+PDF_ES_INTEGRAL := $(OUTDIR_ES)/$(JOB_ES_INTEGRAL).pdf
+PDF_EN_LEGACY := $(OUTDIR_EN)/$(JOB_EN_LEGACY).pdf
+PDF_ES_LEGACY := $(OUTDIR_ES)/$(JOB_ES_LEGACY).pdf
 
-en: $(PDF_EN)
-es: $(PDF_ES)
+CURRENT_PDFS := $(PDF_EN_AI) $(PDF_ES_AI) $(PDF_EN_DS) $(PDF_ES_DS) $(PDF_EN_INTEGRAL) $(PDF_ES_INTEGRAL)
 
-expanded: en-expanded es-expanded
-en-expanded: $(PDF_EN_EXPANDED)
-es-expanded: $(PDF_ES_EXPANDED)
+.PHONY: all ai ds integral expanded en-ai es-ai en-ds es-ds en-integral es-integral \
+	legacy en-legacy es-legacy everything check dist clean distclean
 
-# Convenience: generate all four PDFs (short + expanded).
-everything: all expanded
+all: ai ds integral
 
-$(PDF_EN): main.en.tex $(SHARED_DEPS) $(EN_SHORT_CONTENT)
+ai: en-ai es-ai
+ds: en-ds es-ds
+integral: en-integral es-integral
+expanded: integral
+
+en-ai: $(PDF_EN_AI)
+es-ai: $(PDF_ES_AI)
+en-ds: $(PDF_EN_DS)
+es-ds: $(PDF_ES_DS)
+en-integral: $(PDF_EN_INTEGRAL)
+es-integral: $(PDF_ES_INTEGRAL)
+
+legacy: en-legacy es-legacy
+en-legacy: $(PDF_EN_LEGACY)
+es-legacy: $(PDF_ES_LEGACY)
+
+everything: all legacy
+
+$(PDF_EN_AI): main.en.ai.tex $(CURRENT_DEPS) $(EN_AI_CONTENT)
 	@mkdir -p $(OUTDIR_EN)
-	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_EN) -jobname=$(JOBNAME_EN) main.en.tex
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_EN) -jobname=$(JOB_EN_AI) $<
 
-$(PDF_ES): main.es.tex $(SHARED_DEPS) $(ES_SHORT_CONTENT)
+$(PDF_ES_AI): main.es.ai.tex $(CURRENT_DEPS) $(ES_AI_CONTENT)
 	@mkdir -p $(OUTDIR_ES)
-	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_ES) -jobname=$(JOBNAME_ES) main.es.tex
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_ES) -jobname=$(JOB_ES_AI) $<
 
-$(PDF_EN_EXPANDED): main.en.expanded.tex $(EXPANDED_DEPS) $(EN_EXPANDED_CONTENT)
+$(PDF_EN_DS): main.en.ds.tex $(CURRENT_DEPS) $(EN_DS_CONTENT)
 	@mkdir -p $(OUTDIR_EN)
-	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_EN) -jobname=$(JOBNAME_EN_EXPANDED) main.en.expanded.tex
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_EN) -jobname=$(JOB_EN_DS) $<
 
-$(PDF_ES_EXPANDED): main.es.expanded.tex $(EXPANDED_DEPS) $(ES_EXPANDED_CONTENT)
+$(PDF_ES_DS): main.es.ds.tex $(CURRENT_DEPS) $(ES_DS_CONTENT)
 	@mkdir -p $(OUTDIR_ES)
-	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_ES) -jobname=$(JOBNAME_ES_EXPANDED) main.es.expanded.tex
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_ES) -jobname=$(JOB_ES_DS) $<
 
-check: everything
+$(PDF_EN_INTEGRAL): main.en.expanded.tex $(CURRENT_DEPS) $(EN_INTEGRAL_CONTENT)
+	@mkdir -p $(OUTDIR_EN)
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_EN) -jobname=$(JOB_EN_INTEGRAL) $<
+
+$(PDF_ES_INTEGRAL): main.es.expanded.tex $(CURRENT_DEPS) $(ES_INTEGRAL_CONTENT)
+	@mkdir -p $(OUTDIR_ES)
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_ES) -jobname=$(JOB_ES_INTEGRAL) $<
+
+$(PDF_EN_LEGACY): main.en.tex $(SHARED_DEPS) $(EN_LEGACY_CONTENT)
+	@mkdir -p $(OUTDIR_EN)
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_EN) -jobname=$(JOB_EN_LEGACY) $<
+
+$(PDF_ES_LEGACY): main.es.tex $(SHARED_DEPS) $(ES_LEGACY_CONTENT)
+	@mkdir -p $(OUTDIR_ES)
+	$(TEX) $(TEXFLAGS) -output-directory=$(OUTDIR_ES) -jobname=$(JOB_ES_LEGACY) $<
+
+check: all
 	@python3 scripts/check_variants.py
 
+dist: all
+	@mkdir -p $(DISTDIR)
+	cp $(CURRENT_PDFS) $(DISTDIR)/
+
 clean:
-	rm -f $(OUTDIR_EN)/$(JOBNAME_EN).pdf $(OUTDIR_EN)/$(JOBNAME_EN).aux \
-		$(OUTDIR_EN)/$(JOBNAME_EN).log $(OUTDIR_EN)/$(JOBNAME_EN).out
-	rm -f $(OUTDIR_ES)/$(JOBNAME_ES).pdf $(OUTDIR_ES)/$(JOBNAME_ES).aux \
-		$(OUTDIR_ES)/$(JOBNAME_ES).log $(OUTDIR_ES)/$(JOBNAME_ES).out
-	rm -f $(OUTDIR_EN)/$(JOBNAME_EN_EXPANDED).pdf $(OUTDIR_EN)/$(JOBNAME_EN_EXPANDED).aux \
-		$(OUTDIR_EN)/$(JOBNAME_EN_EXPANDED).log $(OUTDIR_EN)/$(JOBNAME_EN_EXPANDED).out
-	rm -f $(OUTDIR_ES)/$(JOBNAME_ES_EXPANDED).pdf $(OUTDIR_ES)/$(JOBNAME_ES_EXPANDED).aux \
-		$(OUTDIR_ES)/$(JOBNAME_ES_EXPANDED).log $(OUTDIR_ES)/$(JOBNAME_ES_EXPANDED).out
-	@# Remove legacy output names from earlier builds (regenerable)
-	rm -f $(OUTDIR_EN)/CV_Sebastian_AI_EN.pdf $(OUTDIR_EN)/CV_Sebastian_AI_EN.aux \
-		$(OUTDIR_EN)/CV_Sebastian_AI_EN.log $(OUTDIR_EN)/CV_Sebastian_AI_EN.out
-	rm -f $(OUTDIR_ES)/CV_Sebastian_AI_ES.pdf $(OUTDIR_ES)/CV_Sebastian_AI_ES.aux \
-		$(OUTDIR_ES)/CV_Sebastian_AI_ES.log $(OUTDIR_ES)/CV_Sebastian_AI_ES.out
+	rm -f $(foreach d,$(OUTDIR_EN) $(OUTDIR_ES),$(foreach e,pdf aux log out,$(d)/*.$(e)))
 
 distclean:
-	rm -rf build
+	rm -rf build $(DISTDIR)

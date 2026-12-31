@@ -1,4 +1,5 @@
-% Expanded-variant preamble: same layout and fonts as standard, plus page-break control for long entries.
+% Preamble for the current CVs (AI Engineering, Data Science and Integral): same layout and fonts as
+% the original short CVs, plus page-break control, flowing skill lists and the shared job/contact data macros.
 \input{preamble}
 
 % Keep experience blocks from splitting awkwardly across pages.
@@ -13,7 +14,7 @@
   \ifcvskillfirst\cvskillfirstfalse\else\cvskillflowsep\fi
   \mbox{#1}%
 }
-\newcommand{\cvskillflow}[1]{%
+\newcommand{\cvskillflowbody}[1]{%
   \begingroup
   \small\color{cvskills}%
   \raggedright\exhyphenpenalty=0\relax
@@ -23,5 +24,105 @@
   \noindent\cvskillfirsttrue
   \forcsvlist{\cvskillflowitem}{#1}\par
   \endgroup
+}
+\newcommand{\cvskillflow}[1]{%
+  \cvskillflowbody{#1}%
   \vspace{\cvskillitemsafter}%
 }
+
+% Integral skills: category label in a left column, its flowing list on the right.
+\newlength{\cvskilllabelwidth}
+\setlength{\cvskilllabelwidth}{3.35cm}
+\newcommand{\cvskillgroup}[2]{%
+  \par
+  \noindent
+  \begin{minipage}[t]{\cvskilllabelwidth}%
+    \raggedright\small\bfseries\color{cvtext}#1%
+  \end{minipage}%
+  \hspace{0.8em}%
+  \begin{minipage}[t]{\dimexpr\linewidth-\cvskilllabelwidth-0.8em\relax}%
+    \cvskillflowbody{#2}%
+  \end{minipage}%
+  \par\vspace{0.42em}%
+}
+
+% Compact skill row for two-page CVs: bold label followed by the flowing list on the same line.
+\newcommand{\cvskillrow}[2]{%
+  \begingroup
+  \small\raggedright\exhyphenpenalty=0\relax
+  \rightskip=0pt plus 0.5\linewidth\relax
+  \parfillskip=0pt plus 0.5\linewidth\relax
+  \noindent\hangindent=1.1em\hangafter=1
+  {\bfseries\color{cvtext}#1:}\nobreak\ \color{cvskills}\cvskillfirsttrue
+  \forcsvlist{\cvskillflowitem}{#2}\par
+  \endgroup
+  \vspace{0.14em}%
+}
+
+% --- Header: name, two headline lines and the shared contact line, with or without photo ---
+\input{content/contact}
+
+\newcommand{\cvheaderwithphoto}[2]{%
+  \noindent
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X@{}>{\raggedleft\arraybackslash}m{\cvphotocolwidth}@{}}
+    \begin{minipage}[t]{\linewidth}
+      \cvname{Sebastian von Bergen}
+      \cvrole{#1}
+      \cvrole{#2}
+      \cvcontact{\cvcontactitems}
+    \end{minipage} &
+    \raisebox{0.12em}{\cvprintphoto} \\
+  \end{tabularx}
+  \par
+}
+
+\newcommand{\cvheadernophoto}[2]{%
+  \noindent
+  \begin{minipage}[t]{\linewidth}
+    \cvname{Sebastian von Bergen}
+    \cvrole{#1}
+    \cvrole{#2}
+    \cvcontact{\cvcontactitems}
+  \end{minipage}
+  \par
+}
+
+% --- Experience helpers used with the \jobKey macros of content/<lang>/jobs.tex ---
+% Consulting umbrella as on LinkedIn: #1 title, #2 organization, #3 modality, #4 period
+\makeatletter
+\newcommand{\cvgroupheaderrole}[4]{%
+  \Needspace{6\baselineskip}%
+  \vspace{0.5em}%
+  \noindent
+  \textcolor{cvlink}{\rule[-0.22em]{2.2pt}{1.05em}}\hspace{0.5em}%
+  {\normalsize\bfseries\color{cvperiod}#1}%
+  \hfill{\small\bfseries\color{cvmuted}#4}%
+  \par
+  \vspace{0.04em}%
+  \noindent\hspace*{\dimexpr2.2pt+0.5em\relax}%
+  {\small\color{cvmuted}#2\hspace{0.3em}\textperiodcentered\hspace{0.3em}#3}%
+  \par
+  \vspace{0.12em}%
+}
+
+% One-line project inside the consulting block: #1 period, #2 role, #3 client, #4 project, #5 logo
+\newcommand{\cvprojectlinevspace}{0.2em}
+\newcommand{\cvprojectline}[5]{%
+  \vspace{\cvprojectlinevspace}%
+  \noindent
+  {\small\bfseries\color{cvtext}#2}\hspace{0.28em}{\color{cvmuted}\textemdash}\hspace{0.28em}{\small\color{cvmuted}#3}%
+  \def\cv@projtype{#4}%
+  \def\cv@projempty{}%
+  \ifx\cv@projtype\cv@projempty
+  \else
+    \hspace{0.26em}{\color{cvroletype}\textperiodcentered}\hspace{0.22em}{\footnotesize\color{cvroletype}#4}%
+  \fi
+  \hfill{\small\bfseries\color{cvperiod}#1}%
+  \makebox[\cvlogocolwidth][r]{%
+    \IfFileExists{assets/logos/#5}{\raisebox{\dimexpr0.5ex-0.5\height\relax}[0pt][0pt]{\includegraphics[width=\cvlogowidth,height=\cvlogoonelineheight,keepaspectratio]{assets/logos/#5}}}{}}%
+  \par
+}
+\makeatother
+
+% Early-career single line from a \jobKey macro (drops the empty project field).
+\newcommand{\cvoneline}[5]{\cventryoneline{#1}{#2}{#3}{#5}}

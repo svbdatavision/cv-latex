@@ -1,0 +1,23 @@
+\input{preamble.expanded}
+\input{content/es/jobs}
+
+% Data Science fits in less than two full pages: spend the slack on spacing so the content spreads over both.
+\linespread{1.04}
+\renewcommand{\cventryvspace}{0.8em}
+\renewenvironment{cvitems}{%
+  \begin{itemize}[leftmargin=1.1em, itemsep=2.2pt, topsep=2pt, parsep=0pt, partopsep=0pt]%
+}{%
+  \end{itemize}%
+}
+\renewcommand{\cventrycompactvspace}{0.5em}
+\renewcommand{\cvprojectlinevspace}{0.4em}
+
+\begin{document}
+\input{content/es/ds/00-header}
+\input{content/es/ds/10-summary}
+\input{content/es/ds/20-skills}
+\input{content/es/ds/30-experience}
+\input{content/es/short/45-certifications}
+\input{content/es/40-education}
+\input{content/es/50-languages}
+\end{document}
