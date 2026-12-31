@@ -38,7 +38,40 @@ MAINS = {
 EXPECTED_PAGES = {"ai": 2, "ds": 2, "integral": 4}
 MAX_PDF_BYTES = 1_500_000
 
-HEADLINES = {
+# Spanish equivalent of every English role used in titles and headlines (Spanish CVs show roles in Spanish).
+# Compound titles are split on " / " and " | " and translated part by part.
+ROLE_ES = {
+    "Senior AI Engineer & Solutions Architect": "Ingeniero de IA Senior y Arquitecto de Soluciones",
+    "Senior AI Engineer": "Ingeniero de IA Senior",
+    "AI Solutions Architect": "Arquitecto de Soluciones de IA",
+    "AI Engineer": "Ingeniero de IA",
+    "Technical Architect": "Arquitecto Técnico",
+    "Data Architect": "Arquitecto de Datos",
+    "Generative AI Engineer": "Ingeniero de IA Generativa",
+    "Senior Data Scientist": "Científico de Datos Senior",
+    "Data Scientist": "Científico de Datos",
+    "Project Lead": "Líder de Proyecto",
+    "AI & Automation Engineer": "Ingeniero de IA y Automatización",
+    "AI Automation Developer": "Desarrollador de Automatizaciones con IA",
+    "Management Control Analyst": "Analista de Control de Gestión",
+    "Risk Management Analyst": "Analista de Gestión de Riesgos",
+    "Administrative & Accounting Analyst": "Analista Administrativo Contable",
+    "Generative AI & Agentic AI": "IA Generativa e IA Agéntica",
+    "AI Solution Architecture": "Arquitectura de Soluciones de IA",
+    "Technical Leadership": "Liderazgo Técnico",
+}
+
+
+def role_es(title: str) -> str:
+    """Spanish equivalent of an English title, translating each ' / ' or ' | ' part via ROLE_ES."""
+    parts = re.split(r"( / | \| )", title)
+    try:
+        return "".join(p if p in (" / ", " | ") else ROLE_ES[p] for p in parts)
+    except KeyError as exc:
+        raise AssertionError(f"checks: no Spanish equivalent registered for role {exc.args[0]!r}") from None
+
+
+HEADLINES_EN = {
     "ai": ("Senior AI Engineer | Data Scientist",
            "Generative AI · Agentic AI · Solution Architecture · Technical Leadership"),
     "ds": ("Senior Data Scientist | AI Engineer",
@@ -46,8 +79,18 @@ HEADLINES = {
     "integral": ("Senior Data Scientist | AI Engineer | Generative AI & Agentic AI",
                  "AI Solution Architecture | Technical Leadership"),
 }
+HEADLINES_ES_SECOND = {
+    "ai": "IA Generativa · IA Agéntica · Arquitectura de Soluciones · Liderazgo Técnico",
+    "ds": "Machine Learning · Modelado Predictivo · Analítica de Fraude y Riesgo",
+    "integral": role_es(HEADLINES_EN["integral"][1]),
+}
+HEADLINES = {
+    "en": HEADLINES_EN,
+    "es": {v: (role_es(first), HEADLINES_ES_SECOND[v]) for v, (first, _) in HEADLINES_EN.items()},
+}
 
-# Job facts as on LinkedIn: (macro key, company, title, EN period, ES period). First 11 = consulting block.
+# Job facts as on LinkedIn: (macro key, company, EN title, EN period, ES period). First 11 = consulting block.
+# The Spanish title is role_es(EN title).
 EXPERIENCE = (
     ("SierraCol", "SierraCol Energy", "AI Solutions Architect", "Since 10/2026", "Desde 10/2026"),
     ("Arcos", "Arcos Dorados", "AI Engineer / Technical Architect", "Since 09/2026", "Desde 09/2026"),
@@ -60,19 +103,22 @@ EXPERIENCE = (
     ("Colmena", "Isapre Colmena", "Data Scientist", "12/2025 -- 03/2026", None),
     ("Unilever", "Unilever", "AI \\& Automation Engineer", "05/2025 -- 11/2025", None),
     ("Megatronix", "Megatronix", "AI Automation Developer", "01/2025 -- 04/2025", None),
-    ("Galicia", "Banco Galicia", "Data Scientist", "02/2024 -- 12/2024", None),
-    ("ABInBev", "AB InBev", "Data Scientist", "08/2023 -- 01/2024", None),
-    ("Meli", "Mercado Libre", "Data Scientist", "04/2021 -- 07/2023", None),
+    ("Galicia", "Banco Galicia", "Senior Data Scientist", "02/2024 -- 12/2024", None),
+    ("ABInBev", "AB InBev", "Senior Data Scientist \\textbar\\ Project Lead", "08/2023 -- 01/2024", None),
+    ("Meli", "Mercado Libre", "Data Scientist \\textbar\\ Project Lead", "04/2021 -- 07/2023", None),
     ("Ixpandit", "Ixpandit -- Fintech Factory", "Data Scientist", "08/2019 -- 03/2021", None),
     ("Inworx", "Inworx", "Management Control Analyst", "09/2018 -- 07/2019", None),
     ("QBE", "QBE Insurance", "Risk Management Analyst", "10/2015 -- 08/2018", None),
     ("RosaBan", "Rosa Ban Plásticos", "Administrative \\& Accounting Analyst", "03/2013 -- 09/2015", None),
 )
 CONSULTING_COUNT = 11
+# "Project Lead" belongs only to these two LinkedIn titles.
+PROJECT_LEAD = {"en": "Project Lead", "es": "Líder de Proyecto"}
+PROJECT_LEAD_COMPANIES = ("AB InBev", "Mercado Libre")
 CONSULTING_GROUP = {
     "en": ("Senior AI Engineer & Solutions Architect", "AI & Data Science Consulting",
            "Independent Professional", "01/2025 – Present"),
-    "es": ("Senior AI Engineer & Solutions Architect", "AI & Data Science Consulting",
+    "es": (role_es("Senior AI Engineer & Solutions Architect"), "AI & Data Science Consulting",
            "Profesional independiente", "01/2025 – Actualidad"),
 }
 PREVIOUS_GROUP = {"en": "Previous Professional Experience", "es": "Experiencia profesional anterior"}
@@ -136,13 +182,20 @@ FORBIDDEN_PATTERNS = (
     r"\bContractor\b|\bcontractor\b",
     r"\bFounder\b|\bFundador\b",
     r"DataVision",
-    r"Project Lead",
     r"Puerto Rico",
     r"Workiva",
     r"Solutions Architect Consulting",
     r"(7\+ years|más de 7 años)( of experience)? (in|en|de) (Generative AI|IA generativa|GenAI)",
 )
 METADATA_PATTERNS = FORBIDDEN_PATTERNS[2:5]
+# Spanish CVs name every role in Spanish; English role names may only survive inside certification names.
+ES_ENGLISH_ROLES = (
+    r"\bData Scientist\b",
+    r"(?<!Generative )\bAI Engineer\b(?! Associate)",
+    r"\b(Solutions|Technical|Data) Architect\b",
+    r"\bProject Lead\b",
+    r"\b(Developer|Analyst)\b",
+)
 
 DATABRICKS_URIS = (
     "https://credentials.databricks.com/208351a4-7c42-4c8c-a444-e2648bf7d2d0#acc.zuXAP2Jw",
@@ -169,7 +222,13 @@ def variant_of(key: str) -> str:
 
 
 def tex_to_text(value: str) -> str:
-    return value.replace("\\&", "&").replace(" -- ", " – ")
+    return value.replace("\\&", "&").replace(" -- ", " – ").replace("\\textbar\\ ", "| ")
+
+
+def title_for(lang: str, en_title: str) -> str:
+    """Expected title as rendered text in the given language."""
+    text = tex_to_text(en_title)
+    return role_es(text) if lang == "es" else text
 
 
 def read_sources(key: str) -> str:
@@ -206,8 +265,11 @@ def validate_job_data() -> None:
             want_period = (es_period or en_period) if lang == "es" else en_period
             if job["company"] != company:
                 raise AssertionError(f"sources: {lang}/jobs.tex {key} company {job['company']!r} != {company!r}")
-            if job["title"] != title:
-                raise AssertionError(f"sources: {lang}/jobs.tex {key} title {job['title']!r} != LinkedIn {title!r}")
+            want_title = title_for(lang, title)
+            if tex_to_text(job["title"]) != want_title:
+                raise AssertionError(f"sources: {lang}/jobs.tex {key} title {job['title']!r} != {want_title!r}")
+            if (PROJECT_LEAD[lang] in job["title"]) != (company in PROJECT_LEAD_COMPANIES):
+                raise AssertionError(f"sources: {lang}/jobs.tex {key} {PROJECT_LEAD[lang]!r} only belongs to AB InBev and Mercado Libre")
             if job["period"] != want_period:
                 raise AssertionError(f"sources: {lang}/jobs.tex {key} period {job['period']!r} != {want_period!r}")
     for key, *_ in EXPERIENCE:
@@ -318,7 +380,7 @@ def validate_pdf_text(key: str, text: str) -> None:
     flat = re.sub(r"\s+", " ", text)
     integral = variant == "integral"
 
-    for line in HEADLINES[variant]:
+    for line in HEADLINES[lang][variant]:
         if line not in flat:
             raise AssertionError(f"pdfs: {key} missing headline line {line!r}")
 
@@ -329,9 +391,10 @@ def validate_pdf_text(key: str, text: str) -> None:
         if count != 1:
             raise AssertionError(f"pdfs: {key} expected {needle!r} once, found {count}")
         positions.append(flat.index(needle))
-        title_re = rf"(?m)^\s*{re.escape(tex_to_text(title))} — {re.escape(tex_to_text(company))}(\s|$)"
+        shown = title_for(lang, title)
+        title_re = rf"(?m)^\s*{re.escape(shown)} — {re.escape(tex_to_text(company))}(\s|$)"
         if not re.search(title_re, text):
-            raise AssertionError(f"pdfs: {key} {company} is not shown with its LinkedIn title {tex_to_text(title)!r}")
+            raise AssertionError(f"pdfs: {key} {company} is not shown with its LinkedIn title {shown!r}")
         period = tex_to_text((es_period or en_period) if lang == "es" else en_period)
         if period not in flat:
             raise AssertionError(f"pdfs: {key} {company} period {period!r} missing")
@@ -347,7 +410,14 @@ def validate_pdf_text(key: str, text: str) -> None:
     if not (c_pos < positions[0] and positions[CONSULTING_COUNT - 1] < p_pos < positions[CONSULTING_COUNT]):
         raise AssertionError(f"pdfs: {key} consulting block does not hold the 11 consulting entries")
 
-    for pattern in FORBIDDEN_PATTERNS:
+    lead = PROJECT_LEAD[lang]
+    lead_lines = [line for line in text.splitlines() if lead in line]
+    if len(lead_lines) != len(PROJECT_LEAD_COMPANIES) or flat.count(lead) != len(PROJECT_LEAD_COMPANIES) or not all(
+        any(f"— {c}" in line for c in PROJECT_LEAD_COMPANIES) for line in lead_lines
+    ):
+        raise AssertionError(f"pdfs: {key} {lead!r} must appear only in the AB InBev and Mercado Libre titles")
+
+    for pattern in FORBIDDEN_PATTERNS + (ES_ENGLISH_ROLES if lang == "es" else ()):
         match = re.search(pattern, flat)
         if match:
             raise AssertionError(f"pdfs: {key} contains forbidden text {match.group(0)!r}")
