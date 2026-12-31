@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Regression guard: four distinct short/expanded CV PDFs must coexist.
+"""Regression guard for the six current CVs (AI Engineering, Data Science, Integral; EN + ES).
 
 Requires only Python + built PDFs. Optional content-text checks run when
-``pdftotext`` (poppler-utils) is available; otherwise source .tex markers
-are validated instead so ``make check`` works without Poppler. Link checks
-run when ``pypdf`` is importable; font checks run when ``pdffonts`` is available.
+``pdftotext`` (poppler-utils) is available; otherwise only source checks run so
+``make check`` works without Poppler. Link checks run when ``pypdf`` is importable;
+font checks run when ``pdffonts`` is available; photo checks when ``pdfimages`` is.
 """
 
 from __future__ import annotations
@@ -17,76 +17,65 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+VARIANTS = ("ai", "ds", "integral")
+LANGS = ("en", "es")
+KEYS = tuple(f"{lang}_{variant}" for variant in VARIANTS for lang in LANGS)
+
+PDF_NAMES = {"ai": "AI_Engineering", "ds": "Data_Science", "integral": "Integral"}
 PDFS = {
-    "en_short": ROOT / "build/en/CV_von_Bergen_Sebastian.pdf",
-    "es_short": ROOT / "build/es/CV_von_Bergen_Sebastian_es.pdf",
-    "en_expanded": ROOT / "build/en/CV_von_Bergen_Sebastian_expanded.pdf",
-    "es_expanded": ROOT / "build/es/CV_von_Bergen_Sebastian_es_ampliado.pdf",
+    f"{lang}_{v}": ROOT / f"build/{lang}/CV_Sebastian_von_Bergen_{PDF_NAMES[v]}_{lang.upper()}.pdf"
+    for v in VARIANTS
+    for lang in LANGS
 }
-
-SOURCES = {
-    "en_short": ROOT / "content/en/short",
-    "es_short": ROOT / "content/es/short",
-    "en_expanded": ROOT / "content/en/expanded",
-    "es_expanded": ROOT / "content/es/expanded",
-}
-
+SOURCE_DIRS = {"ai": "ai", "ds": "ds", "integral": "expanded"}
+SOURCES = {f"{lang}_{v}": ROOT / f"content/{lang}/{SOURCE_DIRS[v]}" for v in VARIANTS for lang in LANGS}
 MAINS = {
-    "en_short": ROOT / "main.en.tex",
-    "es_short": ROOT / "main.es.tex",
-    "en_expanded": ROOT / "main.en.expanded.tex",
-    "es_expanded": ROOT / "main.es.expanded.tex",
+    f"{lang}_{v}": ROOT / (f"main.{lang}.expanded.tex" if v == "integral" else f"main.{lang}.{v}.tex")
+    for v in VARIANTS
+    for lang in LANGS
 }
 
-EXPECTED_PAGES = {"en_short": 2, "es_short": 2, "en_expanded": 4, "es_expanded": 4}
+EXPECTED_PAGES = {"ai": 2, "ds": 2, "integral": 4}
+MAX_PDF_BYTES = 1_500_000
 
-# Markers that belong only to the expanded variant (must NOT appear in short).
-EXPANDED_ONLY = (
-    "Brighterion",
-    "Cybersource",
-    "HDBSCAN",
-    "QUALIFY",
-    "Tech Stack:",
-    "Tecnologías:",
-)
-
-# Markers that should remain in short skills/summary after the integral update.
-SHORT_MARKERS = {
-    "en_short": ("FastAPI", "LLM-as-a-Judge", "Microsoft Fabric"),
-    "es_short": ("FastAPI", "LLM-as-a-Judge", "Microsoft Fabric"),
+HEADLINES = {
+    "ai": ("Senior AI Engineer | Data Scientist",
+           "Generative AI · Agentic AI · Solution Architecture · Technical Leadership"),
+    "ds": ("Senior Data Scientist | AI Engineer",
+           "Machine Learning · Predictive Modeling · Fraud & Risk Analytics"),
+    "integral": ("Senior Data Scientist | AI Engineer | Generative AI & Agentic AI",
+                 "AI Solution Architecture | Technical Leadership"),
 }
 
-HEADLINE = (
-    "Senior Data Scientist | AI Engineer | Generative AI & Agentic AI",
-    "AI Solution Architecture | Technical Leadership",
-)
-
-# (company as written in .tex, period EN, period ES); first 11 = consulting block.
+# Job facts as on LinkedIn: (macro key, company, title, EN period, ES period). First 11 = consulting block.
 EXPERIENCE = (
-    ("SierraCol Energy", "Since 10/2026", "Desde 10/2026"),
-    ("Arcos Dorados", "Since 09/2026", "Desde 09/2026"),
-    ("Aurora / HeliOS", "09/2026", "09/2026"),
-    ("Colcomercio", "08/2026 -- 10/2026", None),
-    ("Colsubsidio", "07/2026 -- 09/2026", None),
-    ("Tiendas D1", "06/2026 -- 07/2026", None),
-    ("Agrosuper", "05/2026 -- 06/2026", None),
-    ("Accenture", "03/2026 -- 04/2026", None),
-    ("Isapre Colmena", "12/2025 -- 03/2026", None),
-    ("Unilever", "05/2025 -- 11/2025", None),
-    ("Megatronix", "01/2025 -- 04/2025", None),
-    ("Banco Galicia", "02/2024 -- 12/2024", None),
-    ("AB InBev", "08/2023 -- 01/2024", None),
-    ("Mercado Libre", "04/2021 -- 07/2023", None),
-    ("Ixpandit -- Fintech Factory", "08/2019 -- 03/2021", None),
-    ("Inworx", "09/2018 -- 07/2019", None),
-    ("QBE Insurance", "10/2015 -- 08/2018", None),
-    ("Rosa Ban Plásticos", "03/2013 -- 09/2015", None),
+    ("SierraCol", "SierraCol Energy", "AI Solutions Architect", "Since 10/2026", "Desde 10/2026"),
+    ("Arcos", "Arcos Dorados", "AI Engineer / Technical Architect", "Since 09/2026", "Desde 09/2026"),
+    ("Aurora", "Aurora / HeliOS", "Data Architect / AI Engineer", "09/2026", "09/2026"),
+    ("Colcomercio", "Colcomercio", "AI Engineer", "08/2026 -- 10/2026", None),
+    ("Colsubsidio", "Colsubsidio", "AI Engineer", "07/2026 -- 09/2026", None),
+    ("DOne", "Tiendas D1", "Generative AI Engineer", "06/2026 -- 07/2026", None),
+    ("Agrosuper", "Agrosuper", "AI Engineer", "05/2026 -- 06/2026", None),
+    ("Accenture", "Accenture", "AI Engineer", "03/2026 -- 04/2026", None),
+    ("Colmena", "Isapre Colmena", "Data Scientist", "12/2025 -- 03/2026", None),
+    ("Unilever", "Unilever", "AI \\& Automation Engineer", "05/2025 -- 11/2025", None),
+    ("Megatronix", "Megatronix", "AI Automation Developer", "01/2025 -- 04/2025", None),
+    ("Galicia", "Banco Galicia", "Data Scientist", "02/2024 -- 12/2024", None),
+    ("ABInBev", "AB InBev", "Data Scientist", "08/2023 -- 01/2024", None),
+    ("Meli", "Mercado Libre", "Data Scientist", "04/2021 -- 07/2023", None),
+    ("Ixpandit", "Ixpandit -- Fintech Factory", "Data Scientist", "08/2019 -- 03/2021", None),
+    ("Inworx", "Inworx", "Management Control Analyst", "09/2018 -- 07/2019", None),
+    ("QBE", "QBE Insurance", "Risk Management Analyst", "10/2015 -- 08/2018", None),
+    ("RosaBan", "Rosa Ban Plásticos", "Administrative \\& Accounting Analyst", "03/2013 -- 09/2015", None),
 )
 CONSULTING_COUNT = 11
-GROUP_HEADERS = {
-    "en": ("Data Science & AI Consulting", "Previous Professional Experience"),
-    "es": ("Consultoría en Data Science e Inteligencia Artificial", "Experiencia profesional anterior"),
+CONSULTING_GROUP = {
+    "en": ("Senior AI Engineer & Solutions Architect", "AI & Data Science Consulting",
+           "Independent Professional", "01/2025 – Present"),
+    "es": ("Senior AI Engineer & Solutions Architect", "AI & Data Science Consulting",
+           "Profesional independiente", "01/2025 – Actualidad"),
 }
+PREVIOUS_GROUP = {"en": "Previous Professional Experience", "es": "Experiencia profesional anterior"}
 
 EDUCATION = {
     "en": ("Coursework in Actuarial Science", "University of Buenos Aires (UBA) – Faculty of Economic Sciences"),
@@ -97,17 +86,28 @@ LANGUAGES = {
     "es": ("Español – Nativo", "Inglés – Intermedio alto (B2)"),
 }
 
-# Test-suite results (Arcos Dorados DEV invoices and unit tests, Colsubsidio tests): expanded CVs only.
+# Integral-only detail: per-entry tech stacks, SQL detail and the test-suite results.
+INTEGRAL_ONLY = {"en": ("Tech Stack:", "QUALIFY"), "es": ("Tecnologías:", "QUALIFY")}
 TEST_METRICS = ("58", "213", "411")
-# Scope metrics kept in every CV (Isapre Colmena workloads, Tiendas D1 NDA types).
+
+# Profile markers each focused CV must keep.
+PROFILE_MARKERS = {
+    "ai": ("LangGraph", "LLM-as-a-Judge", "FastAPI", "Databricks Asset Bundles", "Microsoft Fabric"),
+    "ds": ("Brighterion", "Cybersource", "HDBSCAN", "SageMaker", "LLM-as-a-Judge"),
+    "integral": ("LangGraph", "LLM-as-a-Judge", "FastAPI", "Brighterion", "HDBSCAN"),
+}
 SCOPE_METRICS = {
-    "en": ("four production Machine Learning and SQL workloads", "six NDA contract types"),
-    "es": ("cuatro cargas de trabajo productivas", "seis tipologías de contratos NDA"),
+    "en_ai": ("four production Machine Learning and SQL workloads", "six NDA contract types"),
+    "es_ai": ("cuatro procesos productivos de Machine Learning y SQL", "seis tipologías de contratos NDA"),
+    "en_ds": ("four production Machine Learning and SQL workloads",),
+    "es_ds": ("cuatro procesos productivos de Machine Learning y SQL",),
+    "en_integral": ("four production Machine Learning and SQL workloads", "six NDA contract types"),
+    "es_integral": ("cuatro cargas de trabajo productivas", "seis tipologías de contratos NDA"),
 }
 
-# Expanded technical skills: six categories, no repeats, same count per category in EN and ES.
+# Integral technical skills: six categories, no repeats, same count per category in EN and ES.
 SKILL_CATEGORIES = 6
-# Official tool/technique names that both expanded CVs must list verbatim.
+# Official tool/technique names that both integral CVs must list verbatim.
 EXPANDED_SKILLS_COMMON = (
     "LLMs", "RAG", "Embeddings", "NLP", "OCR", "Document AI", "LLM-as-a-Judge", "LangChain", "LangGraph",
     "Structured Outputs", "XGBoost", "Random Forest", "SVM", "PCA", "K-Means", "DBSCAN", "HDBSCAN",
@@ -121,6 +121,9 @@ EXPANDED_SKILLS_COMMON = (
     "CRISP-DM", "TDSP", "Vector Search", "Guardrails", "A/B Testing", "SHAP", "LightGBM", "Azure OpenAI",
     "Unity Catalog", "PostgreSQL", "MySQL",
 )
+# Two-page CVs keep a curated skills block: a few rows, a bounded number of items.
+SKILL_ROWS = 6
+SKILL_ITEMS_RANGE = (25, 55)
 
 FORBIDDEN_PATTERNS = (
     r"Selected Client Projects",
@@ -131,161 +134,214 @@ FORBIDDEN_PATTERNS = (
     r"\b(Advanced(?! SQL\b)|Fluent|C1)\b",
     r"[Nn]ivel avanzado|Avanzado|Fluido",
     r"\bContractor\b|\bcontractor\b",
+    r"\bFounder\b|\bFundador\b",
+    r"DataVision",
+    r"Project Lead",
+    r"Puerto Rico",
+    r"Workiva",
+    r"Solutions Architect Consulting",
+    r"(7\+ years|más de 7 años)( of experience)? (in|en|de) (Generative AI|IA generativa|GenAI)",
 )
+METADATA_PATTERNS = FORBIDDEN_PATTERNS[2:5]
 
 DATABRICKS_URIS = (
     "https://credentials.databricks.com/208351a4-7c42-4c8c-a444-e2648bf7d2d0#acc.zuXAP2Jw",
     "https://credentials.databricks.com/654cbc79-a20a-43ae-85cf-0bfe663a28bd#acc.9UvQAf4b",
 )
+CONTACT_URIS = (
+    "mailto:sebastianvonbergen@gmail.com",
+    "https://www.linkedin.com/in/sebastian-von-bergen",
+    "https://www.github.com/svbdatavision",
+)
+PHOTO_SIZE = "600x600"
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def read_sources(variant_dir: Path) -> str:
-    parts = []
-    for name in (
-        "00-header.tex",
-        "10-summary.tex",
-        "20-skills.tex",
-        "30-experience.tex",
-        "45-certifications.tex",
-    ):
-        path = variant_dir / name
-        if path.exists():
-            parts.append(path.read_text(encoding="utf-8"))
-    return "\n".join(parts)
-
-
-def pdf_text(path: Path) -> str:
-    return subprocess.check_output(
-        ["pdftotext", "-layout", str(path), "-"],
-        text=True,
-        errors="replace",
-    )
-
-
 def lang_of(key: str) -> str:
     return key.split("_", 1)[0]
 
 
-def validate_markers(label: str, texts: dict[str, str]) -> None:
-    for key, markers in SHORT_MARKERS.items():
-        for marker in markers:
-            if marker not in texts[key]:
-                raise AssertionError(f"{label}: short {key} missing original marker {marker!r}")
-
-    for key in ("en_short", "es_short"):
-        for marker in EXPANDED_ONLY:
-            if marker in texts[key]:
-                raise AssertionError(
-                    f"{label}: short {key} unexpectedly contains expanded marker {marker!r}"
-                )
-
-    for key in ("en_expanded", "es_expanded"):
-        hits = [m for m in EXPANDED_ONLY if m in texts[key]]
-        if len(hits) < 3:
-            raise AssertionError(
-                f"{label}: expanded {key} looks too thin on expanded markers: {hits}"
-            )
+def variant_of(key: str) -> str:
+    return key.split("_", 1)[1]
 
 
-ENTRY_RE = re.compile(
-    r"\\cventry(?:compact|legacy)?\{(?P<period>[^{}]*)\}\{(?P<role>[^{}]*)\}\{(?P<company>[^{}]*)\}"
-    r"|\\cventryoneline\{(?P<period1>[^{}]*)\}\{(?P<role1>[^{}]*)\}\{(?P<company1>[^{}]*)\}"
+def tex_to_text(value: str) -> str:
+    return value.replace("\\&", "&").replace(" -- ", " – ")
+
+
+def read_sources(key: str) -> str:
+    names = ("00-header.tex", "10-summary.tex", "20-skills.tex", "30-experience.tex")
+    return "\n".join((SOURCES[key] / n).read_text(encoding="utf-8") for n in names)
+
+
+def pdf_text(path: Path) -> str:
+    return subprocess.check_output(["pdftotext", "-layout", str(path), "-"], text=True, errors="replace")
+
+
+# --- Source checks -----------------------------------------------------------------------------
+
+JOB_DEF_RE = re.compile(
+    r"^\\newcommand\{\\job(?P<key>\w+)\}\[1\]\{#1\{(?P<period>[^{}]*)\}\{(?P<title>[^{}]*)\}"
+    r"\{(?P<company>[^{}]*)\}\{(?P<project>[^{}]*)\}\{(?P<logo>[^{}]*)\}\}$",
+    re.M,
 )
+JOB_USE_RE = re.compile(r"\\job(?P<key>\w+)\\(?P<style>cventry|cventrycompact|cventrylegacy|cvprojectline|cvoneline)\b")
+
+
+def job_defs(lang: str) -> dict[str, dict[str, str]]:
+    tex = (ROOT / f"content/{lang}/jobs.tex").read_text(encoding="utf-8")
+    return {m.group("key"): m.groupdict() for m in JOB_DEF_RE.finditer(tex)}
+
+
+def validate_job_data() -> None:
+    defs = {lang: job_defs(lang) for lang in LANGS}
+    for lang, jobs in defs.items():
+        if list(jobs) != [k for k, *_ in EXPERIENCE]:
+            raise AssertionError(f"sources: {lang}/jobs.tex keys/order mismatch: {list(jobs)}")
+        for key, company, title, en_period, es_period in EXPERIENCE:
+            job = jobs[key]
+            want_period = (es_period or en_period) if lang == "es" else en_period
+            if job["company"] != company:
+                raise AssertionError(f"sources: {lang}/jobs.tex {key} company {job['company']!r} != {company!r}")
+            if job["title"] != title:
+                raise AssertionError(f"sources: {lang}/jobs.tex {key} title {job['title']!r} != LinkedIn {title!r}")
+            if job["period"] != want_period:
+                raise AssertionError(f"sources: {lang}/jobs.tex {key} period {job['period']!r} != {want_period!r}")
+    for key, *_ in EXPERIENCE:
+        if defs["en"][key]["logo"] != defs["es"][key]["logo"]:
+            raise AssertionError(f"sources: {key} logo differs between EN and ES")
+        if bool(defs["en"][key]["project"]) != bool(defs["es"][key]["project"]):
+            raise AssertionError(f"sources: {key} project label present in only one language")
+
+
+def job_blocks(tex: str) -> list[tuple[str, str, str]]:
+    """(key, style, body) for every job invocation, in order."""
+    uses = list(JOB_USE_RE.finditer(tex))
+    blocks = []
+    for i, m in enumerate(uses):
+        end = uses[i + 1].start() if i + 1 < len(uses) else len(tex)
+        body = tex[m.end():end].split("\\cvpreviousheader")[0]
+        blocks.append((m.group("key"), m.group("style"), body))
+    return blocks
 
 
 def validate_experience_sources() -> None:
-    for key, src in SOURCES.items():
-        tex = (src / "30-experience.tex").read_text(encoding="utf-8")
-        entries = [
-            (m.group("period") or m.group("period1"), m.group("company") or m.group("company1"))
-            for m in ENTRY_RE.finditer(tex)
-        ]
-        companies = [c for _, c in entries]
-        expected = [c for c, _, _ in EXPERIENCE]
-        if companies != expected:
-            raise AssertionError(f"sources: {key} experience order/count mismatch: {companies}")
-        es = lang_of(key) == "es"
-        for (period, company), (_, en_period, es_period) in zip(entries, EXPERIENCE):
-            want = (es_period or en_period) if es else en_period
-            if period != want:
-                raise AssertionError(f"sources: {key} {company} period {period!r} != {want!r}")
-        consulting_hdr = tex.find("\\cvgroupheader{")
-        previous_hdr = tex.find("\\cvgroupheader{", consulting_hdr + 1)
-        if consulting_hdr < 0 or previous_hdr < 0:
-            raise AssertionError(f"sources: {key} missing consulting/previous group headers")
-        first_previous = tex.find("{" + EXPERIENCE[CONSULTING_COUNT][0] + "}")
-        last_consulting = tex.find("{" + EXPERIENCE[CONSULTING_COUNT - 1][0] + "}")
-        if not (consulting_hdr < last_consulting < previous_hdr < first_previous):
+    expected = [k for k, *_ in EXPERIENCE]
+    bullets: dict[str, list[tuple[str, str, int]]] = {}
+    for key in KEYS:
+        tex = (SOURCES[key] / "30-experience.tex").read_text(encoding="utf-8")
+        if re.search(r"(?m)^\s*\\cventry(?:compact|legacy|oneline)?\{", tex) or "\\cvgroupheader{" in tex:
+            raise AssertionError(f"sources: {key} bypasses content/{lang_of(key)}/jobs.tex with a literal entry")
+        blocks = job_blocks(tex)
+        if [b[0] for b in blocks] != expected:
+            raise AssertionError(f"sources: {key} experience order/count mismatch: {[b[0] for b in blocks]}")
+        consulting = tex.find("\\cvconsultingheader")
+        previous = tex.find("\\cvpreviousheader")
+        first = tex.find("\\job" + expected[0] + "\\")
+        last_consulting = tex.find("\\job" + expected[CONSULTING_COUNT - 1] + "\\")
+        first_previous = tex.find("\\job" + expected[CONSULTING_COUNT] + "\\")
+        if not (0 <= consulting < first <= last_consulting < previous < first_previous):
             raise AssertionError(f"sources: {key} consulting block boundaries are wrong")
+        bullets[key] = [(k, style, body.count("\\item")) for k, style, body in blocks]
+    for variant in VARIANTS:
+        en, es = bullets[f"en_{variant}"], bullets[f"es_{variant}"]
+        for (job, en_style, en_n), (_, es_style, es_n) in zip(en, es):
+            if en_style != es_style or en_n != es_n:
+                raise AssertionError(
+                    f"sources: {variant} {job}: EN {en_style}/{en_n} bullets vs ES {es_style}/{es_n}"
+                )
 
     for key, main in MAINS.items():
-        has_community = "55-community" in main.read_text(encoding="utf-8")
-        if has_community != key.endswith("expanded"):
+        text = main.read_text(encoding="utf-8")
+        if f"\\input{{content/{lang_of(key)}/jobs}}" not in text:
+            raise AssertionError(f"sources: {key} main does not load content/{lang_of(key)}/jobs")
+        if ("55-community" in text) != (variant_of(key) == "integral"):
             raise AssertionError(f"sources: {key} community section presence is wrong")
 
-
-SKILL_FLOW_RE = re.compile(r"\\cvskillcategory\{(?P<cat>[^{}]*)\}\s*\\cvskillflow\{(?P<items>(?:[^{}]|\{[^{}]*\})*)\}")
-
-
-def expanded_skills(lang: str) -> list[tuple[str, list[str]]]:
-    tex = (SOURCES[f"{lang}_expanded"] / "20-skills.tex").read_text(encoding="utf-8")
-    cats = []
-    for m in SKILL_FLOW_RE.finditer(tex):
-        items = re.findall(r"\{[^{}]*\}|[^,]+", m.group("items"))
-        cats.append((m.group("cat"), [i.strip().strip("{}").strip() for i in items if i.strip()]))
-    return cats
+    texts = {k: (SOURCES[k] / "30-experience.tex").read_text(encoding="utf-8") for k in KEYS}
+    if len({texts[f"en_{v}"] for v in VARIANTS}) != len(VARIANTS):
+        raise AssertionError("sources: two EN variants share the same experience section")
 
 
-def validate_expanded_skills() -> None:
-    by_lang = {lang: expanded_skills(lang) for lang in ("en", "es")}
-    for lang, cats in by_lang.items():
-        if len(cats) != SKILL_CATEGORIES:
-            raise AssertionError(f"sources: {lang}_expanded has {len(cats)} skill categories, expected {SKILL_CATEGORIES}")
+SKILL_GROUP_RE = re.compile(r"\\cvskillgroup\{(?P<cat>[^{}]*)\}\{(?P<items>(?:[^{}]|\{[^{}]*\})*)\}")
+SKILL_ROW_RE = re.compile(r"\\cvskillrow\{(?P<cat>[^{}]*)\}\{(?P<items>(?:[^{}]|\{[^{}]*\})*)\}")
+
+
+def split_items(raw: str) -> list[str]:
+    items = re.findall(r"\{[^{}]*\}|[^,]+", raw)
+    return [i.strip().strip("{}").strip() for i in items if i.strip()]
+
+
+def skills(key: str) -> list[tuple[str, list[str]]]:
+    tex = (SOURCES[key] / "20-skills.tex").read_text(encoding="utf-8")
+    rx = SKILL_GROUP_RE if variant_of(key) == "integral" else SKILL_ROW_RE
+    return [(m.group("cat"), split_items(m.group("items"))) for m in rx.finditer(tex)]
+
+
+def validate_skills() -> None:
+    by_key = {key: skills(key) for key in KEYS}
+    for key, cats in by_key.items():
+        integral = variant_of(key) == "integral"
+        want_rows = SKILL_CATEGORIES if integral else SKILL_ROWS
+        if len(cats) != want_rows:
+            raise AssertionError(f"sources: {key} has {len(cats)} skill categories, expected {want_rows}")
         seen: dict[str, str] = {}
         for cat, items in cats:
             for item in items:
                 norm = item.lower()
                 if norm in seen:
-                    raise AssertionError(f"sources: {lang}_expanded skill {item!r} repeated in {seen[norm]!r} and {cat!r}")
+                    raise AssertionError(f"sources: {key} skill {item!r} repeated in {seen[norm]!r} and {cat!r}")
                 seen[norm] = cat
-        flat = " · ".join(i for _, items in cats for i in items)
-        for skill in EXPANDED_SKILLS_COMMON:
-            if skill not in flat:
-                raise AssertionError(f"sources: {lang}_expanded skills missing {skill!r}")
-    for (en_cat, en_items), (es_cat, es_items) in zip(by_lang["en"], by_lang["es"]):
-        if len(en_items) != len(es_items):
-            raise AssertionError(
-                f"sources: skill category {en_cat!r}/{es_cat!r} has {len(en_items)} EN vs {len(es_items)} ES items"
-            )
+        total = sum(len(items) for _, items in cats)
+        if integral:
+            flat = " · ".join(i for _, items in cats for i in items)
+            for skill in EXPANDED_SKILLS_COMMON:
+                if skill not in flat:
+                    raise AssertionError(f"sources: {key} skills missing {skill!r}")
+        elif not SKILL_ITEMS_RANGE[0] <= total <= SKILL_ITEMS_RANGE[1]:
+            raise AssertionError(f"sources: {key} lists {total} skills, expected {SKILL_ITEMS_RANGE}")
+    for variant in VARIANTS:
+        for (en_cat, en_items), (es_cat, es_items) in zip(by_key[f"en_{variant}"], by_key[f"es_{variant}"]):
+            if len(en_items) != len(es_items):
+                raise AssertionError(
+                    f"sources: {variant} skill category {en_cat!r}/{es_cat!r} has {len(en_items)} EN vs {len(es_items)} ES items"
+                )
 
 
-def pdf_company(company: str) -> str:
-    return company.replace(" -- ", " – ")
-
+# --- PDF checks ----------------------------------------------------------------------------------
 
 def validate_pdf_text(key: str, text: str) -> None:
-    lang = lang_of(key)
+    lang, variant = lang_of(key), variant_of(key)
     flat = re.sub(r"\s+", " ", text)
-    for line in HEADLINE:
+    integral = variant == "integral"
+
+    for line in HEADLINES[variant]:
         if line not in flat:
             raise AssertionError(f"pdfs: {key} missing headline line {line!r}")
 
     positions = []
-    for company, _, _ in EXPERIENCE:
-        needle = "— " + pdf_company(company)
+    for _, company, title, en_period, es_period in EXPERIENCE:
+        needle = "— " + tex_to_text(company)
         count = flat.count(needle)
         if count != 1:
             raise AssertionError(f"pdfs: {key} expected {needle!r} once, found {count}")
         positions.append(flat.index(needle))
+        title_re = rf"(?m)^\s*{re.escape(tex_to_text(title))} — {re.escape(tex_to_text(company))}(\s|$)"
+        if not re.search(title_re, text):
+            raise AssertionError(f"pdfs: {key} {company} is not shown with its LinkedIn title {tex_to_text(title)!r}")
+        period = tex_to_text((es_period or en_period) if lang == "es" else en_period)
+        if period not in flat:
+            raise AssertionError(f"pdfs: {key} {company} period {period!r} missing")
     if positions != sorted(positions):
         raise AssertionError(f"pdfs: {key} experience entries are out of order")
 
-    consulting, previous = GROUP_HEADERS[lang]
-    c_pos, p_pos = flat.find(consulting), flat.find(previous)
+    for part in CONSULTING_GROUP[lang]:
+        if part not in flat:
+            raise AssertionError(f"pdfs: {key} consulting header lacks {part!r}")
+    c_pos, p_pos = flat.find(CONSULTING_GROUP[lang][0]), flat.find(PREVIOUS_GROUP[lang])
     if c_pos < 0 or p_pos < 0:
         raise AssertionError(f"pdfs: {key} missing experience group headers")
     if not (c_pos < positions[0] and positions[CONSULTING_COUNT - 1] < p_pos < positions[CONSULTING_COUNT]):
@@ -300,25 +356,22 @@ def validate_pdf_text(key: str, text: str) -> None:
         if snippet not in flat:
             raise AssertionError(f"pdfs: {key} missing {snippet!r}")
 
-    has_community = "Prendiendo Empat" in flat
-    if has_community != key.endswith("expanded"):
+    if ("Prendiendo Empat" in flat) != integral:
         raise AssertionError(f"pdfs: {key} community section presence is wrong")
 
-    if "LLM-as-a-Judge" not in flat:
-        raise AssertionError(f"pdfs: {key} missing Arcos Dorados marker 'LLM-as-a-Judge'")
+    for marker in INTEGRAL_ONLY[lang]:
+        if (marker in flat) != integral:
+            raise AssertionError(f"pdfs: {key} marker {marker!r} must appear only in the integral CV")
 
     for metric in TEST_METRICS:
-        present = re.search(rf"\b{metric}\b", flat) is not None
-        if present != key.endswith("expanded"):
-            raise AssertionError(
-                f"pdfs: {key} test metric {metric!r} must appear only in expanded CVs"
-            )
+        if (re.search(rf"\b{metric}\b", flat) is not None) != integral:
+            raise AssertionError(f"pdfs: {key} test metric {metric!r} must appear only in the integral CV")
 
-    for marker in SCOPE_METRICS[lang]:
+    for marker in PROFILE_MARKERS[variant] + SCOPE_METRICS[key]:
         if marker not in flat:
-            raise AssertionError(f"pdfs: {key} missing scope metric {marker!r}")
+            raise AssertionError(f"pdfs: {key} missing marker {marker!r}")
 
-    if key.endswith("expanded"):
+    if integral:
         for skill in EXPANDED_SKILLS_COMMON:
             if skill not in flat:
                 raise AssertionError(f"pdfs: {key} skills section lost {skill!r}")
@@ -332,13 +385,14 @@ EXTRACTION_WORDS = {
            "Databricks Certified Machine Learning Engineer Associate", "Económicas", "Diseñé",
            "Inglés", "FORMACIÓN ACADÉMICA"),
 }
+INTEGRAL_ONLY_WORDS = {"Empatía"}
 BAD_CHARS = re.compile(r"[\x00-\x08\x0b\x0e-\x1f\ufffd\ufb00-\ufb06]")
 
 
 def validate_extraction(key: str, text: str) -> None:
     flat = re.sub(r"\s+", " ", text)
     for word in EXTRACTION_WORDS[lang_of(key)]:
-        if key.endswith("short") and word == "Empatía":
+        if variant_of(key) != "integral" and word in INTEGRAL_ONLY_WORDS:
             continue
         if word not in flat:
             raise AssertionError(f"pdfs: {key} text extraction lost {word!r}")
@@ -357,26 +411,35 @@ def validate_fonts(key: str, path: Path) -> None:
             raise AssertionError(f"pdfs: {key} font without Unicode map: {cols[0]}")
 
 
+def validate_photo(key: str, path: Path) -> None:
+    out = subprocess.check_output(["pdfimages", "-list", str(path)], text=True, errors="replace")
+    sizes = {f"{c[3]}x{c[4]}" for c in (line.split() for line in out.splitlines()[2:]) if len(c) > 4}
+    if (PHOTO_SIZE in sizes) != (lang_of(key) == "es"):
+        raise AssertionError(f"pdfs: {key} photo must appear only in the Spanish CVs")
+
+
 def validate_pdf_structure(key: str, path: Path) -> str:
+    if path.stat().st_size > MAX_PDF_BYTES:
+        raise AssertionError(f"pdfs: {key} is {path.stat().st_size} bytes, limit {MAX_PDF_BYTES}")
     try:
         from pypdf import PdfReader
     except ImportError:
         return "skipped (pypdf not installed)"
     reader = PdfReader(str(path))
     pages = len(reader.pages)
-    if pages != EXPECTED_PAGES[key]:
-        raise AssertionError(f"pdfs: {key} has {pages} pages, expected {EXPECTED_PAGES[key]}")
+    if pages != EXPECTED_PAGES[variant_of(key)]:
+        raise AssertionError(f"pdfs: {key} has {pages} pages, expected {EXPECTED_PAGES[variant_of(key)]}")
     uris = set()
     for page in reader.pages:
         for annot in page.get("/Annots") or []:
             action = annot.get_object().get("/A")
             if action and action.get("/URI"):
                 uris.add(str(action["/URI"]))
-    for uri in DATABRICKS_URIS:
+    for uri in DATABRICKS_URIS + CONTACT_URIS:
         if uri not in uris:
-            raise AssertionError(f"pdfs: {key} missing clickable Databricks link {uri}")
+            raise AssertionError(f"pdfs: {key} missing clickable link {uri}")
     meta = " ".join(str(v) for v in (reader.metadata or {}).values())
-    for pattern in FORBIDDEN_PATTERNS[2:5]:
+    for pattern in METADATA_PATTERNS:
         if re.search(pattern, meta):
             raise AssertionError(f"pdfs: {key} metadata contains forbidden text")
     return "on"
@@ -389,36 +452,28 @@ def main() -> int:
         return 1
 
     hashes = {k: sha256(p) for k, p in PDFS.items()}
-    if len(set(hashes.values())) != 4:
+    if len(set(hashes.values())) != len(PDFS):
         print(f"FAIL: PDF hashes are not all distinct: {hashes}", file=sys.stderr)
         return 1
-
     names = [p.name for p in PDFS.values()]
-    if len(set(names)) != 4:
+    if len(set(names)) != len(PDFS):
         print(f"FAIL: PDF filenames collide: {names}", file=sys.stderr)
         return 1
 
-    # Always validate separated source trees (no external tools required).
-    short_exp = ROOT / "content/en/short/30-experience.tex"
-    expanded_exp = ROOT / "content/en/expanded/30-experience.tex"
-    if short_exp.read_text(encoding="utf-8") == expanded_exp.read_text(encoding="utf-8"):
-        print("FAIL: short and expanded experience sources are identical", file=sys.stderr)
-        return 1
-
-    source_texts = {k: read_sources(p) for k, p in SOURCES.items()}
     try:
-        validate_markers("sources", source_texts)
+        validate_job_data()
         validate_experience_sources()
-        validate_expanded_skills()
+        validate_skills()
+        for key in KEYS:
+            read_sources(key)
     except AssertionError as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
 
     if shutil.which("pdftotext"):
         try:
-            pdf_texts = {k: pdf_text(p) for k, p in PDFS.items()}
-            validate_markers("pdfs", pdf_texts)
-            for key, text in pdf_texts.items():
+            for key, path in PDFS.items():
+                text = pdf_text(path)
                 validate_pdf_text(key, text)
                 validate_extraction(key, text)
         except AssertionError as exc:
@@ -439,17 +494,29 @@ def main() -> int:
     else:
         font_note = "font checks: skipped (pdffonts not installed)"
 
+    if shutil.which("pdfimages"):
+        try:
+            for key, path in PDFS.items():
+                validate_photo(key, path)
+        except AssertionError as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 1
+        photo_note = "photo checks: on (Spanish CVs only)"
+    else:
+        photo_note = "photo checks: skipped (pdfimages not installed)"
+
     try:
         struct_notes = {k: validate_pdf_structure(k, p) for k, p in PDFS.items()}
     except AssertionError as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         return 1
-    struct_note = f"page-count/link checks: {set(struct_notes.values()).pop()}"
+    struct_note = f"page-count/link/size checks: {set(struct_notes.values()).pop()}"
 
-    print("OK: four distinct short/expanded CV PDFs validated")
+    print(f"OK: {len(PDFS)} distinct CV PDFs validated (AI Engineering, Data Science, Integral; EN + ES)")
     print(f"  {pdf_note}")
     print(f"  {struct_note}")
     print(f"  {font_note}")
+    print(f"  {photo_note}")
     for k, p in PDFS.items():
         print(f"  {k}: {p.relative_to(ROOT)} ({p.stat().st_size} bytes)")
     return 0

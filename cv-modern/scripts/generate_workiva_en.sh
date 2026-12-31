@@ -40,9 +40,30 @@ trap cleanup EXIT
 rm -rf "$TMP"
 mkdir -p "$TMP/short" "$TMP/expanded" "$OUTDIR"
 
-# Headers: compact single-line role (matches prior Workiva EN PDFs).
-cp content/en/expanded/00-header.tex "$TMP/short/00-header.tex"
-cp content/en/expanded/00-header.tex "$TMP/expanded/00-header.tex"
+# Headers: self-contained copy of the photo header used by the prior Workiva EN PDFs
+# (the permanent EN headers no longer carry a photo).
+cat > "$TMP/short/00-header.tex" <<'EOF'
+\noindent
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X@{}>{\raggedleft\arraybackslash}m{\cvphotocolwidth}@{}}
+  \begin{minipage}[t]{\linewidth}
+    \cvname{Sebastian von Bergen}
+    \cvrole{Senior Data Scientist \textbar\ AI Engineer \textbar\ Generative AI \& Agentic AI}
+    \cvrole{AI Solution Architecture \textbar\ Technical Leadership}
+    \cvcontact{%
+      \cvhref{mailto:sebastianvonbergen@gmail.com}{sebastianvonbergen@gmail.com}%
+      \cvcontactsep
+      \cvhref{https://www.linkedin.com/in/sebastian-von-bergen}{LinkedIn}%
+      \cvcontactsep
+      \cvhref{https://www.github.com/svbdatavision}{GitHub}%
+      \cvcontactsep
+      Buenos Aires%
+    }
+  \end{minipage} &
+  \raisebox{0.12em}{\cvprintphoto} \\
+\end{tabularx}
+\par
+EOF
+cp "$TMP/short/00-header.tex" "$TMP/expanded/00-header.tex"
 
 cp "$ASSETS/short/"*.tex "$TMP/short/"
 cp "$ASSETS/expanded/"*.tex "$TMP/expanded/"
