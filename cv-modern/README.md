@@ -7,7 +7,7 @@ Bilingual CV (EN + ES) in three profiles, with a shared `layout.sty` / `preamble
 | `language` | `en`, `es` |
 | `variant` | `ai` (AI Engineering, 2 pages), `ds` (Data Science, 2 pages), `integral` (ampliado, 4 pages) |
 
-Each variant has its own header, summary, skills and experience wording. Job titles (as on LinkedIn), companies, periods, project labels and logos live once per language in `content/<lang>/jobs.tex`; the contact line lives in `content/contact.tex`. Editing a variant cannot change another variant's text, and changing a job fact updates all three profiles.
+Each variant has its own header, summary, skills and experience wording. Job titles (as on LinkedIn), companies, periods, project labels and logos live once per language in `content/<lang>/jobs.tex`; the contact line lives in `content/contact.tex`. Editing a variant cannot change another variant's text, and changing a job fact updates all three profiles. Spanish CVs show job titles and headlines in Spanish (for example *Científico de Datos Senior*), while company, product and certification names stay in English; compound titles use `\textbar` as separator (`Senior Data Scientist \textbar\ Project Lead`).
 
 ## Layout
 
@@ -30,7 +30,7 @@ content/
 
 Skills use `\cvskillrow{Category}{items}` in the AI Engineering and Data Science CVs and `\cvskillgroup{Category}{items}` (category column on the left, items on the right) in the integral CVs. The Data Science mains widen line and entry spacing so their content spreads over both pages.
 
-`make check` validates, for all six PDFs: job titles, companies, periods and order against the registry in `scripts/check_variants.py`; the consulting grouping; headlines per profile; EN/ES bullet parity; page counts (2/2/4); file size; clickable contact and Databricks links; fonts; the photo only in Spanish; education and language wording; integral-only detail (tech stacks, test results, community projects); and forbidden wording.
+`make check` validates, for all six PDFs: job titles, companies, periods and order against the registry in `scripts/check_variants.py` (Spanish titles must match the English ones through its `ROLE_ES` table, and *Project Lead* may appear only in the AB InBev and Mercado Libre titles); the consulting grouping; headlines per profile; EN/ES bullet parity; page counts (2/2/4); file size; clickable contact and Databricks links; fonts; the photo only in Spanish; education and language wording; integral-only detail (tech stacks, test results, community projects); and forbidden wording.
 
 ## Build
 
